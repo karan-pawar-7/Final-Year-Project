@@ -36,8 +36,8 @@ const formatDateDDMMYYYY = (value) => {
 
 const display = (value, fallback = "—") =>
   value !== undefined &&
-  value !== null &&
-  String(value).trim() !== ""
+    value !== null &&
+    String(value).trim() !== ""
     ? value
     : fallback;
 
@@ -373,8 +373,8 @@ function TransferCertificate({ data = {}, certificate = {} }) {
               <span>
                 {formatDateDDMMYYYY(
                   student.dateOfLeaving ||
-                    student.leavingDate ||
-                    issueDate
+                  student.leavingDate ||
+                  issueDate
                 )}
               </span>
             </div>
@@ -620,9 +620,9 @@ export default function GenerateTC() {
       if (!response.ok) {
         throw new Error(
           result.message ||
-            (response.status === 404
-              ? "Student not found for this enrollment number."
-              : "Could not fetch student information.")
+          (response.status === 404
+            ? "Student not found for this enrollment number."
+            : "Could not fetch student information.")
         );
       }
 
@@ -649,7 +649,7 @@ export default function GenerateTC() {
     } catch (error) {
       setFeedback(
         error.message ||
-          "Could not connect to the backend. Make sure the backend server is running.",
+        "Could not connect to the backend. Make sure the backend server is running.",
         "error"
       );
     } finally {
@@ -723,7 +723,7 @@ export default function GenerateTC() {
     } catch (error) {
       setFeedback(
         error.message ||
-          "Could not generate TC. Please check the backend connection.",
+        "Could not generate TC. Please check the backend connection.",
         "error"
       );
     } finally {
@@ -772,13 +772,13 @@ export default function GenerateTC() {
 
       setFeedback(
         result.message ||
-          "Approval request submitted. After the admin approves it, click Generate TC Again.",
+        "Approval request submitted. After the admin approves it, click Generate TC Again.",
         "success"
       );
     } catch (error) {
       setFeedback(
         error.message ||
-          "Could not submit the request. Please try again.",
+        "Could not submit the request. Please try again.",
         "error"
       );
     } finally {
@@ -810,10 +810,10 @@ export default function GenerateTC() {
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
-       
-style={{
-  backgroundImage: `url('${import.meta.env.BASE_URL}college-building.avif')`,
-}}
+
+        style={{
+          backgroundImage: `url('${import.meta.env.BASE_URL}college-building.avif')`,
+        }}
 
       />
 
@@ -859,10 +859,10 @@ style={{
  
   <Navbar />
   </div>  */}
-   <Navbar />
+        <Navbar />
 
-  {/* Main Content */}
-  <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-10"></main>
+        {/* Main Content */}
+        <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-10"></main>
 
         {/* Main Content */}
         <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-10">
@@ -915,18 +915,16 @@ style={{
                   type="button"
                   onClick={() => changeSearchType("enrollment")}
                   aria-pressed={searchType === "enrollment"}
-                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${
-                    searchType === "enrollment"
+                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${searchType === "enrollment"
                       ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
                       : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
-                  }`}
+                    }`}
                 >
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
-                      searchType === "enrollment"
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${searchType === "enrollment"
                         ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
                         : "bg-blue-600"
-                    }`}
+                      }`}
                   >
                     <Hash size={21} />
                   </div>
@@ -951,18 +949,16 @@ style={{
                   type="button"
                   onClick={() => changeSearchType("name")}
                   aria-pressed={searchType === "name"}
-                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${
-                    searchType === "name"
+                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${searchType === "name"
                       ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
                       : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
-                  }`}
+                    }`}
                 >
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
-                      searchType === "name"
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${searchType === "name"
                         ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
                         : "bg-blue-600"
-                    }`}
+                      }`}
                   >
                     <UserRound size={21} />
                   </div>
@@ -1107,15 +1103,14 @@ style={{
                 {message && (
                   <div
                     role="status"
-                    className={`mt-4 rounded-xl border p-4 text-sm leading-6 ${
-                      messageType === "error"
+                    className={`mt-4 rounded-xl border p-4 text-sm leading-6 ${messageType === "error"
                         ? "border-red-400/30 bg-red-400/10 text-red-100"
                         : messageType === "success"
                           ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
                           : messageType === "warning"
                             ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
                             : "border-cyan-400/30 bg-cyan-400/10 text-cyan-100"
-                    }`}
+                      }`}
                   >
                     {message}
                   </div>

@@ -10,6 +10,7 @@ import {
   FileCheck,
   Menu,
   X,
+  BookOpen,
   ShieldCheck,
 } from "lucide-react";
 
@@ -22,9 +23,30 @@ const navItems = [
 ];
 
 const moreItems = [
-  { name: "Bonafide Certificate", path: "/bonafide", icon: FileCheck, color: "text-cyan-700" },
-  { name: "Student History", path: "/history", icon: History, color: "text-purple-700" },
-  { name: "Certificate History", path: "/certificates", icon: FileText, color: "text-emerald-700" },
+  {
+    name: "Bonafide Certificate",
+    path: "/bonafide",
+    icon: FileCheck,
+    color: "text-cyan-700",
+  },
+  {
+    name: "Student History",
+    path: "/history",
+    icon: History,
+    color: "text-purple-700",
+  },
+  {
+    name: "Certificate History",
+    path: "/certificates",
+    icon: FileText,
+    color: "text-emerald-700",
+  },
+  {
+    name: "Nirgam Register",
+    path: "/nirgam-register",
+    icon: BookOpen,
+    color: "text-blue-700",
+  },
 ];
 
 const SESSIONS = ["2024-2025", "2025-2026", "2026-2027"];
