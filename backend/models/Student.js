@@ -103,6 +103,12 @@ const studentSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+
+    year: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     tcGenerationCount: {
       type: Number,
       default: 0,

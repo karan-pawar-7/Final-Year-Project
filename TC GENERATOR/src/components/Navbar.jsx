@@ -17,7 +17,7 @@ import {
 const navItems = [
   { name: "Home", path: "/", icon: House },
   { name: "New Admission", path: "/admissions", icon: UserRoundPlus },
-  { name: "Student Records", path: "/students", icon: UsersRound },
+  { name: "Student Records", path: "/studentsrecord", icon: UsersRound },
   { name: "Generate TC", path: "/tc", icon: FileText },
   { name: "TC Approval", path: "/admin/tc-approval-requests", icon: ShieldCheck },
 ];
@@ -25,16 +25,16 @@ const navItems = [
 const moreItems = [
   {
     name: "Bonafide Certificate",
-    path: "/bonafide",
+    path: "/GenerateBonafide",
     icon: FileCheck,
     color: "text-cyan-700",
   },
-  {
+ /* {
     name: "Student History",
-    path: "/history",
+    path: "/studentsrecord",
     icon: History,
     color: "text-purple-700",
-  },
+  },*/
   {
     name: "Certificate History",
     path: "/certificates",

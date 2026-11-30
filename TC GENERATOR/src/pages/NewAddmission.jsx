@@ -17,38 +17,58 @@ import {
   RotateCcw,
   Send,
   Hash,
+  MapPin,
+  Phone,
+  Mail,
 } from "lucide-react";
 
 const initialForm = {
-  tcNumber: "",
+  tcNumber: "4355",
   recordNumber: "",
   pageNumber: "",
   enrollmentNumber: "",
   instituteName: "Government Polytechnic, Ambad",
+
   registrationNumber: "",
   candidateName: "",
   rollNumber: "",
   motherName: "",
+
   motherTongue: "Marathi",
   caste: "",
   subCaste: "",
-  religion: "Hindu",
   category: "Open",
-  placeOfBirth: "",
+  religion: "Hindu",
+
   nationality: "Indian",
+  otherNationality: "",
+  placeOfBirth: "",
   dob: "",
   dobWords: "",
+
   lastInstitute: "",
   admissionDate: "",
   progress: "",
   progressOther: "",
   conduct: "",
   conductOther: "",
-  leavingDate: "",
+
   course: "Diploma in Information Technology",
-  year: "",
+  branch: "Information Technology",
+  year: "First Year",
+  academicYear: "2026-27",
+
   fromDate: "",
+  leavingDate: "",
+
+  address: "",
+  mobileNo: "",
+  email: "",
 };
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
 const inputClass =
   "w-full rounded-xl border border-blue-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100";
@@ -146,6 +166,8 @@ function SectionHeading({ children, icon: Icon }) {
 export default function NewAdmission() {
   const [form, setForm] = useState(initialForm);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -159,58 +181,82 @@ export default function NewAdmission() {
   };
 
   const handleReset = () => {
-    setForm(initialForm);
+    setForm({ ...initialForm });
     setMessage("");
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setMessage("Saving student information...");
 
-    // Map the existing form field names to the Mongoose Student schema.
+    if (isSaving) return;
+
+    if (!form.enrollmentNumber.trim()) {
+      setMessageType("error");
+      setMessage("Please enter Enrollment Number.");
+      return;
+    }
+
     const payload = {
-      tcNo: form.tcNumber.trim(),
+      tcNo: form.tcNumber.trim() || "4355",
       recordNo: form.recordNumber.trim(),
       pageNo: form.pageNumber.trim(),
       enrollmentNo: form.enrollmentNumber.trim(),
+
       instituteName: form.instituteName.trim(),
       registrationNumber: form.registrationNumber.trim(),
+
       fullName: form.candidateName.trim(),
       rollNumber: form.rollNumber.trim(),
       motherName: form.motherName.trim(),
+
       motherTongue: form.motherTongue.trim(),
       raceAndCaste: form.caste.trim(),
       subCaste: form.subCaste.trim(),
-      religion: form.religion,
       category: form.category,
-      placeOfBirth: form.placeOfBirth.trim(),
+      religion: form.religion,
+
       nationality: form.nationality.trim(),
+      otherNationality: form.otherNationality.trim(),
+      placeOfBirth: form.placeOfBirth.trim(),
+
       dateOfBirth: form.dob,
       dobInWords: form.dobWords.trim(),
+
       lastInstituteAttended: form.lastInstitute.trim(),
       dateOfAdmission: form.admissionDate || null,
+
       progress: form.progress,
       progressOther: form.progressOther.trim(),
+
       conduct: form.conduct,
       conductOther: form.conductOther.trim(),
-      dateOfLeaving: form.leavingDate || null,
+
       course: form.course.trim(),
-      academicYear: form.year,
+      branch: form.branch.trim(),
+      year: form.year,
+      academicYear: form.academicYear.trim(),
+
       admissionFrom: form.fromDate || null,
+      dateOfLeaving: form.leavingDate || null,
+
+      address: form.address.trim(),
+      mobileNo: form.mobileNo.trim(),
+      email: form.email.trim(),
+
       status: form.leavingDate ? "Left" : "Studying",
     };
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/students`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        }
-      );
+      setIsSaving(true);
+      setMessage("");
+
+      const response = await fetch(`${API_BASE_URL}/api/students`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
 
       const result = await response.json().catch(() => ({}));
 
@@ -220,15 +266,18 @@ export default function NewAdmission() {
         );
       }
 
+      setMessageType("success");
       setMessage(
-        result.message || "Student information saved successfully."
+        result.message || "Student admission saved successfully."
       );
-      // Keep the form values visible after a successful save.
     } catch (error) {
+      setMessageType("error");
       setMessage(
         error.message ||
-        "Could not connect to the backend. Check that the server is running."
+          "Could not connect to backend. Check your server."
       );
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -238,14 +287,12 @@ export default function NewAdmission() {
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
-
         style={{
-          backgroundImage: `url('${import.meta.env.BASE_URL}college-building.avif')`,
+          backgroundImage: "url('/college-building.avif')",
         }}
-
       />
 
-      {/* Dark Overlay - Home Page Theme */}
+      {/* Dark Overlay */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 bg-slate-950/65"
@@ -253,9 +300,8 @@ export default function NewAdmission() {
 
       <div className="relative z-10">
         {/* College Header */}
-        {/* <header className="relative z-30 w-full border-b border-white/10 bg-[#0c1b32] text-white shadow-2xl">
+        <header className="relative z-30 w-full border-b border-white/10 bg-[#0c1b32] text-white shadow-2xl">
           <div className="mx-auto flex w-full max-w-[1800px] flex-col gap-5 px-5 py-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 xl:px-10">
-            
             <div className="flex min-w-0 shrink-0 items-center gap-4">
               <img
                 src="/college-logo.png"
@@ -271,17 +317,13 @@ export default function NewAdmission() {
                 <p className="mt-1 text-sm text-slate-300">
                   College Admission & Certificate Management Portal
                 </p>
-
-                 
               </div>
             </div>
 
-         
             <div className="min-w-0 flex-1 lg:px-2">
               <Navbar />
             </div>
 
-           
             <div className="w-full shrink-0 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 transition hover:border-cyan-400/30 sm:w-44">
               <p className="text-xs text-slate-400">
                 Academic Session
@@ -296,19 +338,10 @@ export default function NewAdmission() {
               </p>
             </div>
           </div>
-        </header> */}
-
-
-        {/* <div className="min-w-0 flex-1">
-              <Navbar />
-            </div> */}
-
-        <Navbar />
-
+        </header>
 
         {/* Main Content */}
         <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-10">
-          {/* Back Button */}
           <Link
             to="/"
             className="mb-6 inline-flex items-center gap-2 rounded-xl border border-cyan-400/30 bg-[#0c1b32]/90 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:border-cyan-400 hover:bg-blue-900"
@@ -325,12 +358,11 @@ export default function NewAdmission() {
 
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-cyan-400">
-                Student Mnagement Portal
+                Student Management Portal
               </p>
 
               <h2 className="mt-1 text-3xl font-extrabold text-white sm:text-4xl">
-                New{" "}
-                <span className="text-cyan-400">Admission</span>
+                New <span className="text-cyan-400">Admission</span>
               </h2>
             </div>
           </section>
@@ -340,7 +372,6 @@ export default function NewAdmission() {
             onSubmit={handleSubmit}
             className="overflow-hidden rounded-2xl border border-cyan-400/30 bg-[#0c1b32]/95 shadow-2xl backdrop-blur-xl"
           >
-            {/* Form Header */}
             <div className="flex items-center gap-3 border-b border-white/10 bg-white/5 px-5 py-4 sm:px-7">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-lg">
                 <ClipboardList size={22} />
@@ -398,7 +429,7 @@ export default function NewAdmission() {
                     name="enrollmentNumber"
                     value={form.enrollmentNumber}
                     onChange={handleChange}
-                    placeholder="e.g. 24510280085"
+                    placeholder="Enter enrollment number"
                     required
                   />
                 </div>
@@ -433,7 +464,7 @@ export default function NewAdmission() {
                     name="candidateName"
                     value={form.candidateName}
                     onChange={handleChange}
-                    placeholder="Full name as per previous TC / marksheet"
+                    placeholder="Full name as per marksheet"
                     icon={UserRound}
                     required
                   />
@@ -480,7 +511,7 @@ export default function NewAdmission() {
                     name="caste"
                     value={form.caste}
                     onChange={handleChange}
-                    placeholder="e.g. Maratha"
+                    placeholder="Enter caste"
                     icon={Users}
                   />
 
@@ -555,6 +586,14 @@ export default function NewAdmission() {
                   />
 
                   <Field
+                    label="Other Nationality"
+                    name="otherNationality"
+                    value={form.otherNationality}
+                    onChange={handleChange}
+                    placeholder="If applicable"
+                  />
+
+                  <Field
                     label="(7) Date of Birth"
                     name="dob"
                     type="date"
@@ -564,13 +603,13 @@ export default function NewAdmission() {
                     required
                   />
 
-                  <div className="sm:col-span-2 xl:col-span-3">
+                  <div className="sm:col-span-2">
                     <Field
                       label="(8) DOB in Words"
                       name="dobWords"
                       value={form.dobWords}
                       onChange={handleChange}
-                      placeholder="Enter DOB in words"
+                      placeholder="Enter date of birth in words"
                     />
                   </div>
                 </div>
@@ -657,17 +696,23 @@ export default function NewAdmission() {
                     icon={CalendarDays}
                   />
 
-                  <div className="sm:col-span-2">
-                    <Field
-                      label="(14) Course in Which Admitted"
-                      name="course"
-                      value={form.course}
-                      onChange={handleChange}
-                      placeholder="Diploma in Information Technology"
-                      icon={BookOpen}
-                      required
-                    />
-                  </div>
+                  <Field
+                    label="(14) Course in Which Admitted"
+                    name="course"
+                    value={form.course}
+                    onChange={handleChange}
+                    placeholder="Enter course"
+                    icon={BookOpen}
+                    required
+                  />
+
+                  <Field
+                    label="Branch"
+                    name="branch"
+                    value={form.branch}
+                    onChange={handleChange}
+                    placeholder="Enter branch"
+                  />
 
                   <SelectField
                     label="Year"
@@ -682,7 +727,16 @@ export default function NewAdmission() {
                   />
 
                   <Field
-                    label="From Date"
+                    label="Academic Year"
+                    name="academicYear"
+                    value={form.academicYear}
+                    onChange={handleChange}
+                    placeholder="Example: 2026-27"
+                    required
+                  />
+
+                  <Field
+                    label="Admission From Date"
                     name="fromDate"
                     type="date"
                     value={form.fromDate}
@@ -692,11 +746,55 @@ export default function NewAdmission() {
                 </div>
               </div>
 
+              {/* Contact Details */}
+              <div>
+                <SectionHeading icon={Phone}>
+                  Address & Contact Details
+                </SectionHeading>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="sm:col-span-2 xl:col-span-3">
+                    <Field
+                      label="Address"
+                      name="address"
+                      value={form.address}
+                      onChange={handleChange}
+                      placeholder="Enter complete student address"
+                      icon={MapPin}
+                    />
+                  </div>
+
+                  <Field
+                    label="Mobile Number"
+                    name="mobileNo"
+                    value={form.mobileNo}
+                    onChange={handleChange}
+                    placeholder="Enter mobile number"
+                    type="tel"
+                    icon={Phone}
+                  />
+
+                  <Field
+                    label="Email Address"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="Enter email address"
+                    type="email"
+                    icon={Mail}
+                  />
+                </div>
+              </div>
+
               {/* Status Message */}
               {message && (
                 <p
                   role="status"
-                  className="rounded-xl border border-cyan-400/30 bg-cyan-400/10 p-4 text-sm leading-6 text-cyan-100"
+                  className={`rounded-xl border p-4 text-sm leading-6 ${
+                    messageType === "success"
+                      ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
+                      : "border-red-400/30 bg-red-400/10 text-red-100"
+                  }`}
                 >
                   {message}
                 </p>
@@ -712,7 +810,8 @@ export default function NewAdmission() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-slate-200 transition hover:border-cyan-400/40 hover:bg-white/10"
+                    disabled={isSaving}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-slate-200 transition hover:border-cyan-400/40 hover:bg-white/10 disabled:opacity-50"
                   >
                     <RotateCcw size={17} />
                     Reset Form
@@ -720,17 +819,18 @@ export default function NewAdmission() {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/40 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-600"
+                    disabled={isSaving}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/40 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-600 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Send size={17} />
-                    Submit Admission
+                    {isSaving ? "Saving..." : "Submit Admission"}
                   </button>
                 </div>
               </div>
 
               <p className="text-xs leading-5 text-slate-400">
-                Note: Backend API connection is needed to permanently save
-                admission records.
+                Note: Student information will be saved through the college
+                backend API.
               </p>
             </div>
           </form>

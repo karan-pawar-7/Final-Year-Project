@@ -1,10 +1,63 @@
+
 const Student = require("../models/Student");
 const TCRequest = require("../models/TCRequest");
+
+// All editable Student fields from Student.js
+const editableFields = [
+  "tcNo",
+  "recordNo",
+  "pageNo",
+  "enrollmentNo",
+  "registrationNumber",
+  "rollNumber",
+  "instituteName",
+  "fullName",
+  "motherName",
+  "raceAndCaste",
+  "subCaste",
+  "category",
+  "motherTongue",
+  "religion",
+  "nationality",
+  "otherNationality",
+  "placeOfBirth",
+  "dateOfBirth",
+  "dobInWords",
+  "lastInstituteAttended",
+  "dateOfAdmission",
+  "progress",
+  "progressOther",
+  "conduct",
+  "conductOther",
+  "course",
+  "branch",
+  "academicYear",
+  "admissionFrom",
+  "dateOfLeaving",
+  "address",
+  "mobileNo",
+  "email",
+  "status",
+  "year",
+];
+
+// Prepare only fields defined above
+const getStudentData = (body) => {
+  const data = {};
+
+  editableFields.forEach((field) => {
+    if (Object.prototype.hasOwnProperty.call(body, field)) {
+      data[field] = body[field];
+    }
+  });
+
+  return data;
+};
 
 // Add a new student
 const addStudent = async (req, res) => {
   try {
-    const studentData = req.body;
+    const studentData = getStudentData(req.body);
 
     if (!studentData.enrollmentNo?.trim()) {
       return res.status(400).json({
@@ -13,8 +66,10 @@ const addStudent = async (req, res) => {
       });
     }
 
+    studentData.enrollmentNo = studentData.enrollmentNo.trim();
+
     const existingStudent = await Student.findOne({
-      enrollmentNo: studentData.enrollmentNo.trim(),
+      enrollmentNo: studentData.enrollmentNo,
     });
 
     if (existingStudent) {
@@ -26,7 +81,6 @@ const addStudent = async (req, res) => {
 
     const student = await Student.create({
       ...studentData,
-      enrollmentNo: studentData.enrollmentNo.trim(),
       tcGenerated: false,
       tcGeneratedAt: null,
       tcGenerationCount: 0,
@@ -92,13 +146,108 @@ const getStudentByEnrollment = async (req, res) => {
   }
 };
 
-// Generate the first TC, or use one approved duplicate request
+// Get all students
+const getAllStudents = async (req, res) => {
+  try {
+    const students = await Student.find().sort({
+      enrollmentNo: 1,
+    });
+
+    return res.status(200).json({
+      success: true,
+      count: students.length,
+      data: students,
+    });
+  } catch (error) {
+    console.error("Fetch all students error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch students.",
+    });
+  }
+};
+
+// Update student information
+const updateStudent = async (req, res) => {
+  try {
+    const enrollmentNo = req.params.enrollmentNo.trim();
+    const updateData = getStudentData(req.body);
+
+    // Enrollment number cannot be changed to another student's number
+    if (
+      updateData.enrollmentNo &&
+      updateData.enrollmentNo.trim() !== enrollmentNo
+    ) {
+      const duplicate = await Student.findOne({
+        enrollmentNo: updateData.enrollmentNo.trim(),
+      });
+
+      if (duplicate) {
+        return res.status(409).json({
+          success: false,
+          message: "This enrollment number already exists.",
+        });
+      }
+    }
+
+    if (updateData.enrollmentNo) {
+      updateData.enrollmentNo = updateData.enrollmentNo.trim();
+    }
+
+    const student = await Student.findOneAndUpdate(
+      { enrollmentNo },
+      { $set: updateData },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Student information updated successfully.",
+      data: student,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Duplicate enrollment number.",
+      });
+    }
+
+    if (
+      error.name === "ValidationError" ||
+      error.name === "CastError"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    console.error("Update student error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update student information.",
+    });
+  }
+};
+
+// Generate first TC or use approved duplicate request
 const generateTC = async (req, res) => {
   try {
     const enrollmentNo = req.params.enrollmentNo.trim();
 
-    // Atomic operation: only one simultaneous request can generate
-    // the first TC for this student.
     const firstTC = await Student.findOneAndUpdate(
       {
         enrollmentNo,
@@ -136,8 +285,6 @@ const generateTC = async (req, res) => {
       });
     }
 
-    // TC already exists. Require a previously approved request.
-    // Claim the approval once so it cannot be used twice.
     const approvedRequest = await TCRequest.findOneAndUpdate(
       {
         enrollmentNo,
@@ -173,7 +320,6 @@ const generateTC = async (req, res) => {
     );
 
     if (!updatedStudent) {
-      // Avoid silently losing the approval if the student update fails.
       await TCRequest.findByIdAndUpdate(approvedRequest._id, {
         $set: { status: "Approved" },
       });
@@ -239,7 +385,8 @@ const requestDuplicateTC = async (req, res) => {
     const request = await TCRequest.create({
       enrollmentNo,
       reason:
-        typeof req.body.reason === "string" && req.body.reason.trim()
+        typeof req.body.reason === "string" &&
+        req.body.reason.trim()
           ? req.body.reason.trim()
           : "Request for a duplicate Transfer Certificate",
     });
@@ -262,6 +409,8 @@ const requestDuplicateTC = async (req, res) => {
 module.exports = {
   addStudent,
   getStudentByEnrollment,
+  getAllStudents,
+  updateStudent,
   generateTC,
   requestDuplicateTC,
 };
