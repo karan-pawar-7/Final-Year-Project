@@ -300,46 +300,8 @@ export default function NewAdmission() {
 
       <div className="relative z-10">
         {/* College Header */}
-        <header className="relative z-30 w-full border-b border-white/10 bg-[#0c1b32] text-white shadow-2xl">
-          <div className="mx-auto flex w-full max-w-[1800px] flex-col gap-5 px-5 py-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6 xl:px-10">
-            <div className="flex min-w-0 shrink-0 items-center gap-4">
-              <img
-                src="/college-logo.png"
-                alt="Government Polytechnic Ambad College Logo"
-                className="h-20 w-20 shrink-0 rounded-full border border-white/20 bg-[#ead0b7] object-contain p-1"
-              />
-
-              <div className="min-w-0">
-                <h1 className="text-lg font-extrabold tracking-wide sm:text-xl xl:text-2xl">
-                  GOVERNMENT POLYTECHNIC, AMBAD
-                </h1>
-
-                <p className="mt-1 text-sm text-slate-300">
-                  College Admission & Certificate Management Portal
-                </p>
-              </div>
-            </div>
-
-            <div className="min-w-0 flex-1 lg:px-2">
-              <Navbar />
-            </div>
-
-            <div className="w-full shrink-0 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 transition hover:border-cyan-400/30 sm:w-44">
-              <p className="text-xs text-slate-400">
-                Academic Session
-              </p>
-
-              <p className="mt-1 font-bold text-white">
-                2026–2027
-              </p>
-
-              <p className="mt-1 text-xs text-emerald-400">
-                ● Administrative Portal
-              </p>
-            </div>
-          </div>
-        </header>
-
+        {/* Navbar - Same Layout as Generate TC */}
+<Navbar />
         {/* Main Content */}
         <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-10">
           <Link
