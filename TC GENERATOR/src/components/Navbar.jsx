@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useRef } from "react";
 import { NavLink, Link } from "react-router-dom";
 import {
@@ -29,7 +30,7 @@ const moreItems = [
     icon: FileCheck,
     color: "text-cyan-700",
   },
- /* {
+  /* {
     name: "Student History",
     path: "/studentsrecord",
     icon: History,
@@ -40,6 +41,12 @@ const moreItems = [
     path: "/certificates",
     icon: FileText,
     color: "text-emerald-700",
+  },
+  {
+    name: "Bonafide History",
+    path: "/bonafide-history",
+    icon: History,
+    color: "text-purple-700",
   },
   {
     name: "Nirgam Register",

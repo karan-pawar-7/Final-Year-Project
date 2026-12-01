@@ -2,6 +2,103 @@
 const Student = require("../models/Student");
 const TCRequest = require("../models/TCRequest");
 const TCHistory = require("../models/TCHistory");
+const BonafideCounter = require("../models/BonafideCounter");
+const BonafideHistory = require("../models/BonafideHistory");
+
+// Save Bonafide Certificate History
+
+// Get Bonafide Certificate History
+const getBonafideHistory = async (req, res) => {
+  try {
+    const { enrollmentNo } = req.query;
+
+    const filter = enrollmentNo
+      ? { enrollmentNo: enrollmentNo.trim() }
+      : {};
+
+    const history = await BonafideHistory.find(filter)
+      .sort({ generatedAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: history.length,
+      data: history,
+    });
+  } catch (error) {
+    console.error("Bonafide history error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch Bonafide history.",
+    });
+  }
+};
+
+// Save Bonafide Certificate History
+const saveBonafideHistory = async (student, serialNo) => {
+  await BonafideHistory.create({
+    enrollmentNo: student.enrollmentNo,
+    fullName: student.fullName,
+    serialNo: String(serialNo),
+    generatedAt: new Date(),
+    studentSnapshot: student.toObject
+      ? student.toObject()
+      : student,
+  });
+};
+
+// Generate next Bonafide Serial Number
+
+const generateBonafideSerial = async (req, res) => {
+  try {
+    const { enrollmentNo } = req.body;
+
+    if (!enrollmentNo) {
+      return res.status(400).json({
+        success: false,
+        message: "Enrollment number is required.",
+      });
+    }
+
+    const student = await Student.findOne({
+      enrollmentNo: enrollmentNo.trim(),
+    });
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found.",
+      });
+    }
+
+    await BonafideCounter.findOneAndUpdate(
+      { _id: "bonafide" },
+      { $setOnInsert: { seq: -1 } },
+      { upsert: true, new: true }
+    );
+
+    const counter = await BonafideCounter.findOneAndUpdate(
+      { _id: "bonafide" },
+      { $inc: { seq: 1 } },
+      { new: true }
+    );
+
+    await saveBonafideHistory(student, counter.seq);
+
+    return res.status(200).json({
+      success: true,
+      serialNo: counter.seq,
+      message: "Bonafide certificate generated and history saved successfully.",
+    });
+  } catch (error) {
+    console.error("Bonafide generation error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to generate Bonafide certificate.",
+    });
+  }
+};
 
 // Save every successful TC generation in history
 const saveTCHistory = async (student) => {
@@ -462,4 +559,6 @@ module.exports = {
   generateTC,
   requestDuplicateTC,
   getTCHistory,
+  generateBonafideSerial,
+  getBonafideHistory,
 };

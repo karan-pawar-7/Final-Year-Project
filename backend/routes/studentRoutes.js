@@ -10,6 +10,8 @@ const {
   generateTC,
   requestDuplicateTC,
   getTCHistory,
+  generateBonafideSerial,
+  getBonafideHistory,
 } = require("../controllers/studentController");
 
 router.post("/", addStudent);
@@ -17,6 +19,10 @@ router.post("/", addStudent);
 router.get("/", getAllStudents);
 
 router.get("/tc-history", getTCHistory);
+
+router.post("/bonafide/serial-number", generateBonafideSerial);
+
+router.get("/bonafide-history", getBonafideHistory);
 
 router.get("/:enrollmentNo", getStudentByEnrollment);
 

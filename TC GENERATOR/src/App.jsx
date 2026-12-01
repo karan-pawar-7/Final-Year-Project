@@ -19,6 +19,7 @@ import GenerateBonafide from "./pages/GenerateBonafide.jsx";
 import StudentsRecord from "./pages/EditStudent.jsx";
 import Login from "./components/login.jsx";
 import TCHistory from "./pages/TCHistory.jsx";
+import BonafideHistory from "./pages/BonafideHistory.jsx";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
@@ -214,6 +215,11 @@ function AppContent() {
       <TCHistory />
     </ProtectedRoute>
   }
+/>
+
+  <Route
+  path="/bonafide-history"
+  element={<BonafideHistory />}
 />
 
     </Routes>
