@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   BrowserRouter,
@@ -27,12 +28,11 @@ const API_BASE_URL = (
 
 const TOKEN_KEY = "tc_admin_token";
 
-// Check whether admin is logged in
+// Every time website opens or refreshes, show Login
 function getSavedToken() {
-  return (
-    localStorage.getItem(TOKEN_KEY) ||
-    sessionStorage.getItem(TOKEN_KEY)
-  );
+  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
+  return null;
 }
 
 // Protected Route
@@ -74,16 +74,9 @@ function AppContent() {
       throw new Error(result.message || "Invalid username or password.");
     }
 
-    // Clear old token
+    // Keep token only until website is refreshed or closed
     localStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(TOKEN_KEY);
-
-    // Save token according to Remember Me
-    if (rememberMe) {
-      localStorage.setItem(TOKEN_KEY, result.token);
-    } else {
-      sessionStorage.setItem(TOKEN_KEY, result.token);
-    }
 
     setToken(result.token);
   };
@@ -202,26 +195,29 @@ function AppContent() {
         }
       />
 
+      <Route
+        path="/certificates"
+        element={
+          <ProtectedRoute token={token}>
+            <TCHistory />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/bonafide-history"
+        element={
+          <ProtectedRoute token={token}>
+            <BonafideHistory />
+          </ProtectedRoute>
+        }
+      />
+
       {/* Unknown URL */}
       <Route
         path="*"
         element={<Navigate to={token ? "/" : "/login"} replace />}
       />
-
-        <Route
-  path="/certificates"
-  element={
-    <ProtectedRoute token={token}>
-      <TCHistory />
-    </ProtectedRoute>
-  }
-/>
-
-  <Route
-  path="/bonafide-history"
-  element={<BonafideHistory />}
-/>
-
     </Routes>
   );
 }

@@ -14,37 +14,56 @@ const modules = [
     title: "Student Records",
     description: "Search students and view their academic information.",
     icon: "📋",
-    path: "/students",
+    path: "/studentsrecord",
     color: "indigo",
   },
+
   {
-    title: "Student History",
-    description: "View admission details and certificate history.",
-    icon: "🕘",
-    path: "/history",
-    color: "purple",
-  },
-  {
-    title: "Transfer Certificate",
+    title: "Transfer Generator",
     description: "Prepare, review and print student TC documents.",
     icon: "📄",
     path: "/tc",
     color: "amber",
   },
+
+{
+    title: "TC Approval Requests",
+    description: "View TC Requests details and history.",
+    icon: "🕘",
+    path: "/admin/tc-approval-requests",
+    color: "purple",
+  },
+
   {
-    title: "Bonafide Certificate",
+    title: "Bonafide Generator",
     description: "Generate bonafide certificates for eligible students.",
     icon: "📑",
-    path: "/bonafide",
+    path: "/GenerateBonafide",
     color: "cyan",
   },
   {
-    title: "Certificate History",
+    title: "TC Certificate History",
     description: "Find previously generated and issued certificates.",
     icon: "🗂️",
     path: "/certificates",
     color: "emerald",
   },
+    {
+    title: "Bonafide Certificate History",
+    description: "View Bonafide details and certificate history.",
+    icon: "🕘",
+    path: "/bonafide-history",
+    color: "purple",
+  },
+
+{
+    title: "Nirgam Register",
+    description: "View Nirgam Register details and certificate history.",
+    icon: "🕘",
+    path: "/nirgam-register",
+    color: "purple",
+  },
+
 ];
 
 function Home() {
