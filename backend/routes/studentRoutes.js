@@ -9,11 +9,14 @@ const {
   updateStudent,
   generateTC,
   requestDuplicateTC,
+  getTCHistory,
 } = require("../controllers/studentController");
 
 router.post("/", addStudent);
 
 router.get("/", getAllStudents);
+
+router.get("/tc-history", getTCHistory);
 
 router.get("/:enrollmentNo", getStudentByEnrollment);
 

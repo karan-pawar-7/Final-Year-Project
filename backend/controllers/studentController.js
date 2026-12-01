@@ -1,6 +1,18 @@
 
 const Student = require("../models/Student");
 const TCRequest = require("../models/TCRequest");
+const TCHistory = require("../models/TCHistory");
+
+// Save every successful TC generation in history
+const saveTCHistory = async (student) => {
+  await TCHistory.create({
+    enrollmentNo: student.enrollmentNo,
+    fullName: student.fullName,
+    tcNo: student.tcNo,
+    generatedAt: student.tcGeneratedAt || new Date(),
+    studentSnapshot: student.toObject(),
+  });
+};
 
 // All editable Student fields from Student.js
 const editableFields = [
@@ -268,7 +280,10 @@ const generateTC = async (req, res) => {
       }
     );
 
+    // First TC generation
     if (firstTC) {
+      await saveTCHistory(firstTC);
+
       return res.status(200).json({
         success: true,
         message: "TC generated successfully.",
@@ -285,6 +300,7 @@ const generateTC = async (req, res) => {
       });
     }
 
+    // Check approved duplicate TC request
     const approvedRequest = await TCRequest.findOneAndUpdate(
       {
         enrollmentNo,
@@ -310,6 +326,7 @@ const generateTC = async (req, res) => {
       });
     }
 
+    // Generate approved additional TC
     const updatedStudent = await Student.findOneAndUpdate(
       { enrollmentNo, tcGenerated: true },
       {
@@ -330,6 +347,9 @@ const generateTC = async (req, res) => {
       });
     }
 
+    // Save separate history entry for every approved duplicate TC
+    await saveTCHistory(updatedStudent);
+
     return res.status(200).json({
       success: true,
       message: "Approved additional TC generated successfully.",
@@ -341,6 +361,34 @@ const generateTC = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to generate TC.",
+    });
+  }
+};
+
+// Get TC History
+const getTCHistory = async (req, res) => {
+  try {
+    const enrollmentNo = req.query.enrollmentNo?.trim();
+
+    const filter = enrollmentNo
+      ? { enrollmentNo }
+      : {};
+
+    const history = await TCHistory.find(filter)
+      .sort({ generatedAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      count: history.length,
+      data: history,
+    });
+  } catch (error) {
+    console.error("Fetch TC history error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch TC history.",
     });
   }
 };
@@ -413,4 +461,5 @@ module.exports = {
   updateStudent,
   generateTC,
   requestDuplicateTC,
+  getTCHistory,
 };

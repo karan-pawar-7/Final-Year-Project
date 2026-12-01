@@ -47,7 +47,7 @@ function Hero() {
           </Link>
 
           <Link
-            to="/students"
+            to="/studentsrecord"
             className="rounded-xl border border-white/30 bg-white/10 px-5 py-3 font-semibold text-white transition hover:bg-white/20"
           >
             Find Student →
