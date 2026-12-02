@@ -22,6 +22,9 @@ import Login from "./components/login.jsx";
 import TCHistory from "./pages/TCHistory.jsx";
 import BonafideHistory from "./pages/BonafideHistory.jsx";
 
+import ExcelImport from "./pages/ExcelImport.jsx";
+
+
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
@@ -209,6 +212,15 @@ function AppContent() {
         element={
           <ProtectedRoute token={token}>
             <BonafideHistory />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/admin/excel-import"
+        element={
+          <ProtectedRoute token={token}>
+            <ExcelImport token={token} />
           </ProtectedRoute>
         }
       />

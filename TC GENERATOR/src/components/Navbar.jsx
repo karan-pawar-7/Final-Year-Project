@@ -13,6 +13,7 @@ import {
   X,
   BookOpen,
   ShieldCheck,
+  FileSpreadsheet,
 } from "lucide-react";
 
 const navItems = [
@@ -54,6 +55,13 @@ const moreItems = [
     icon: BookOpen,
     color: "text-blue-700",
   },
+  
+  {
+  name: "Excel Student Import",
+  path: "/admin/excel-import",
+  icon: FileSpreadsheet,
+  color: "text-green-700",
+},
 ];
 
 const SESSIONS = ["2024-2025", "2025-2026", "2026-2027"];
