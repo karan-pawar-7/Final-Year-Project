@@ -2,6 +2,7 @@
 import { useState } from "react";
 import * as XLSX from "xlsx";
 import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar";
 import {
   Upload,
   FileSpreadsheet,
@@ -369,8 +370,7 @@ function ExcelImport({ token }) {
 
       const data = await response.json();
 
-      // Duplicate or existing enrollment found:
-      // Show the cancellation report instead of hiding it as an error.
+      // Show duplicate or existing enrollment report.
       if (response.status === 409) {
         setResult({
           ...data,
@@ -409,381 +409,385 @@ function ExcelImport({ token }) {
   const previewRows = buildStudentRows().slice(0, 8);
 
   return (
-    <div className="min-h-screen bg-slate-100 px-4 py-8 md:px-8">
-      <div className="mx-auto max-w-7xl">
-        {/* Header */}
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="mb-5 flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-slate-700 transition"
-        >
-          ← Back to Home
-        </button>
+    <>
+      <Navbar />
 
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-blue-700">
-              <Database size={17} />
-              ADMINISTRATION / STUDENT DATABASE
-            </div>
+      <div className="min-h-screen bg-slate-100 px-4 py-8 md:px-8">
+        <div className="mx-auto max-w-7xl">
+          {/* Header */}
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="mb-5 flex items-center gap-2 rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-slate-700 transition"
+          >
+            ← Back to Home
+          </button>
 
-            <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">
-              Excel Student Import
-            </h1>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Upload, preview and import student records into MongoDB.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700">
-            <CheckCircle size={18} />
-            Admin Access
-          </div>
-        </div>
-
-        {/* Upload section */}
-        <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-xl bg-green-100 p-3 text-green-700">
-              <FileSpreadsheet size={24} />
-            </div>
-
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="font-bold text-slate-900">
-                Upload Student Excel File
-              </h2>
-              <p className="text-sm text-slate-500">
-                Supported formats: XLSX, XLS and CSV
-              </p>
-            </div>
-          </div>
-
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center transition hover:border-blue-500 hover:bg-blue-50">
-            <Upload size={35} className="mb-3 text-blue-600" />
-
-            <span className="font-bold text-slate-800">
-              Click to select Excel file
-            </span>
-
-            <span className="mt-2 text-xs text-slate-500">
-              Maximum 2000 student rows per file
-            </span>
-
-            <input
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              onChange={handleFile}
-              className="hidden"
-            />
-          </label>
-
-          {loading && (
-            <p className="mt-4 text-sm text-blue-600">
-              Reading Excel file...
-            </p>
-          )}
-
-          {fileName && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 p-4">
-              <div className="flex items-center gap-3">
-                <FileSpreadsheet className="text-green-700" />
-
-                <div>
-                  <p className="font-semibold text-slate-800">
-                    {fileName}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {excelRows.length} student rows found
-                  </p>
-                </div>
+              <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-blue-700">
+                <Database size={17} />
+                ADMINISTRATION / STUDENT DATABASE
               </div>
 
-              <button
-                type="button"
-                onClick={clearData}
-                className="rounded-lg p-2 text-red-600 hover:bg-red-100"
-                title="Remove file"
-              >
-                <X size={19} />
-              </button>
+              <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">
+                Excel Student Import
+              </h1>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Upload, preview and import student records into MongoDB.
+              </p>
             </div>
-          )}
-        </div>
 
-        {/* Error message */}
-        {error && (
-          <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            <AlertCircle size={20} className="shrink-0" />
-            {error}
+            <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-700">
+              <CheckCircle size={18} />
+              Admin Access
+            </div>
           </div>
-        )}
 
-        {/* Column Mapping */}
-        {headers.length > 0 && (
+          {/* Upload section */}
           <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-5">
-              <h2 className="text-lg font-bold text-slate-900">
-                Column Mapping
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Match your Excel columns with Student Database fields.
-              </p>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {headers.map((header, index) => {
-                const selected = mapping[index] || "";
-
-                return (
-                  <div
-                    key={index}
-                    className="rounded-xl border border-slate-200 p-4"
-                  >
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      Excel: {header}
-                    </label>
-
-                    <select
-                      value={selected}
-                      onChange={(e) =>
-                        updateMapping(index, e.target.value)
-                      }
-                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                    >
-                      <option value="">-- Skip this column --</option>
-
-                      {fields.map((field) => (
-                        <option
-                          key={field}
-                          value={field}
-                          disabled={
-                            mappedFields.includes(field) &&
-                            selected !== field
-                          }
-                        >
-                          {field}
-                          {requiredFields.includes(field) ? " *" : ""}
-                        </option>
-                      ))}
-                    </select>
-
-                    {selected && (
-                      <p className="mt-2 text-xs text-green-700">
-                        <CheckCircle
-                          size={13}
-                          className="mr-1 inline"
-                        />
-                        Mapped to {selected}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 rounded-xl bg-blue-50 p-4 text-sm text-blue-800">
-              <strong>* Required fields:</strong>{" "}
-              {requiredFields.join(", ")}
-            </div>
-
-            {missingFields.length > 0 && (
-              <div className="mt-3 text-sm font-medium text-red-600">
-                Missing mapping: {missingFields.join(", ")}
+            <div className="mb-5 flex items-center gap-3">
+              <div className="rounded-xl bg-green-100 p-3 text-green-700">
+                <FileSpreadsheet size={24} />
               </div>
-            )}
-          </div>
-        )}
 
-        {/* Preview */}
-        {headers.length > 0 && (
-          <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
               <div>
                 <h2 className="font-bold text-slate-900">
-                  Student Data Preview
+                  Upload Student Excel File
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Showing first {Math.min(8, excelRows.length)} rows
+                <p className="text-sm text-slate-500">
+                  Supported formats: XLSX, XLS and CSV
                 </p>
               </div>
+            </div>
 
-              <span className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700">
-                {excelRows.length} Total Rows
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center transition hover:border-blue-500 hover:bg-blue-50">
+              <Upload size={35} className="mb-3 text-blue-600" />
+
+              <span className="font-bold text-slate-800">
+                Click to select Excel file
               </span>
-            </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[800px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-600">
-                  <tr>
-                    {mappedFields.map((field) => (
-                      <th key={field} className="px-4 py-3">
-                        {field}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
+              <span className="mt-2 text-xs text-slate-500">
+                Maximum 2000 student rows per file
+              </span>
 
-                <tbody>
-                  {previewRows.map((student, index) => (
-                    <tr
-                      key={index}
-                      className="border-t border-slate-100"
-                    >
-                      {mappedFields.map((field) => (
-                        <td
-                          key={field}
-                          className="px-4 py-3 text-slate-700"
-                        >
-                          {student[field] instanceof Date
-                            ? student[field].toLocaleDateString()
-                            : String(student[field] ?? "-")}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
+              <input
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                onChange={handleFile}
+                className="hidden"
+              />
+            </label>
 
-        {/* Import result */}
-        {result && (
-          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-3">
-              {result.success ? (
-                <CheckCircle className="text-green-600" size={24} />
-              ) : (
-                <AlertCircle className="text-red-600" size={24} />
-              )}
+            {loading && (
+              <p className="mt-4 text-sm text-blue-600">
+                Reading Excel file...
+              </p>
+            )}
 
-              <h2 className="text-lg font-bold text-slate-900">
-                Import Report
-              </h2>
-            </div>
+            {fileName && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 p-4">
+                <div className="flex items-center gap-3">
+                  <FileSpreadsheet className="text-green-700" />
 
-            <div
-              className={`mb-5 rounded-xl border p-4 text-sm font-semibold ${
-                result.success
-                  ? "border-green-200 bg-green-50 text-green-800"
-                  : "border-red-200 bg-red-50 text-red-800"
-              }`}
-            >
-              {result.message}
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl bg-blue-50 p-4">
-                <p className="text-sm text-blue-700">Total Rows</p>
-                <p className="mt-1 text-2xl font-extrabold text-blue-900">
-                  {result.totalRows ?? 0}
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-green-50 p-4">
-                <p className="text-sm text-green-700">Imported</p>
-                <p className="mt-1 text-2xl font-extrabold text-green-900">
-                  {result.insertedCount ?? 0}
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-yellow-50 p-4">
-                <p className="text-sm text-yellow-700">Skipped</p>
-                <p className="mt-1 text-2xl font-extrabold text-yellow-900">
-                  {result.skippedCount ?? 0}
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-red-50 p-4">
-                <p className="text-sm text-red-700">Failed</p>
-                <p className="mt-1 text-2xl font-extrabold text-red-900">
-                  {result.failedCount ?? 0}
-                </p>
-              </div>
-            </div>
-
-            {result.errors?.length > 0 && (
-              <div className="mt-5">
-                <h3 className="mb-3 font-bold text-red-700">
-                  Import Cancelled - Duplicate / Invalid Rows
-                </h3>
-
-                <div className="max-h-64 overflow-auto rounded-lg border border-red-100">
-                  {result.errors.map((item, index) => (
-                    <div
-                      key={index}
-                      className="border-b border-red-100 p-3 text-sm"
-                    >
-                      <strong>Excel Row {item.rowNumber}:</strong>{" "}
-                      {item.message}
-
-                      {item.enrollmentNo && (
-                        <span className="ml-2 text-slate-500">
-                          ({item.enrollmentNo})
-                        </span>
-                      )}
-                    </div>
-                  ))}
+                  <div>
+                    <p className="font-semibold text-slate-800">
+                      {fileName}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {excelRows.length} student rows found
+                    </p>
+                  </div>
                 </div>
 
                 <button
                   type="button"
-                  onClick={downloadErrorReport}
-                  className="mt-4 flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+                  onClick={clearData}
+                  className="rounded-lg p-2 text-red-600 hover:bg-red-100"
+                  title="Remove file"
                 >
-                  <Download size={17} />
-                  Download Error Report
+                  <X size={19} />
                 </button>
               </div>
             )}
           </div>
-        )}
 
-        {/* Import button */}
-        {headers.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div>
-              <p className="font-bold text-slate-900">
-                Ready to Import?
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                If even one Enrollment Number already exists in the
-                database or Excel, the entire import will be cancelled.
-              </p>
+          {/* Error message */}
+          {error && (
+            <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <AlertCircle size={20} className="shrink-0" />
+              {error}
             </div>
+          )}
 
-            <button
-              type="button"
-              onClick={handleImport}
-              disabled={
-                importing ||
-                loading ||
-                missingFields.length > 0
-              }
-              className="flex items-center gap-2 rounded-xl bg-blue-700 px-6 py-3 font-bold text-white shadow-md transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-400"
-            >
-              {importing ? (
-                <>
-                  <RefreshCw size={18} className="animate-spin" />
-                  Importing...
-                </>
-              ) : (
-                <>
-                  <Database size={18} />
-                  Import Students
-                </>
+          {/* Column Mapping */}
+          {headers.length > 0 && (
+            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="mb-5">
+                <h2 className="text-lg font-bold text-slate-900">
+                  Column Mapping
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Match your Excel columns with Student Database fields.
+                </p>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {headers.map((header, index) => {
+                  const selected = mapping[index] || "";
+
+                  return (
+                    <div
+                      key={index}
+                      className="rounded-xl border border-slate-200 p-4"
+                    >
+                      <label className="mb-2 block text-sm font-semibold text-slate-700">
+                        Excel: {header}
+                      </label>
+
+                      <select
+                        value={selected}
+                        onChange={(e) =>
+                          updateMapping(index, e.target.value)
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      >
+                        <option value="">-- Skip this column --</option>
+
+                        {fields.map((field) => (
+                          <option
+                            key={field}
+                            value={field}
+                            disabled={
+                              mappedFields.includes(field) &&
+                              selected !== field
+                            }
+                          >
+                            {field}
+                            {requiredFields.includes(field) ? " *" : ""}
+                          </option>
+                        ))}
+                      </select>
+
+                      {selected && (
+                        <p className="mt-2 text-xs text-green-700">
+                          <CheckCircle
+                            size={13}
+                            className="mr-1 inline"
+                          />
+                          Mapped to {selected}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 rounded-xl bg-blue-50 p-4 text-sm text-blue-800">
+                <strong>* Required fields:</strong>{" "}
+                {requiredFields.join(", ")}
+              </div>
+
+              {missingFields.length > 0 && (
+                <div className="mt-3 text-sm font-medium text-red-600">
+                  Missing mapping: {missingFields.join(", ")}
+                </div>
               )}
-            </button>
-          </div>
-        )}
+            </div>
+          )}
 
-        <p className="mt-6 text-center text-xs text-slate-400">
-          Government Polytechnic, Ambad | Student Database Management
-        </p>
+          {/* Preview */}
+          {headers.length > 0 && (
+            <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
+                <div>
+                  <h2 className="font-bold text-slate-900">
+                    Student Data Preview
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Showing first {Math.min(8, excelRows.length)} rows
+                  </p>
+                </div>
+
+                <span className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700">
+                  {excelRows.length} Total Rows
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[800px] text-left text-sm">
+                  <thead className="bg-slate-50 text-xs uppercase text-slate-600">
+                    <tr>
+                      {mappedFields.map((field) => (
+                        <th key={field} className="px-4 py-3">
+                          {field}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {previewRows.map((student, index) => (
+                      <tr
+                        key={index}
+                        className="border-t border-slate-100"
+                      >
+                        {mappedFields.map((field) => (
+                          <td
+                            key={field}
+                            className="px-4 py-3 text-slate-700"
+                          >
+                            {student[field] instanceof Date
+                              ? student[field].toLocaleDateString()
+                              : String(student[field] ?? "-")}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Import result */}
+          {result && (
+            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="mb-4 flex items-center gap-3">
+                {result.success ? (
+                  <CheckCircle className="text-green-600" size={24} />
+                ) : (
+                  <AlertCircle className="text-red-600" size={24} />
+                )}
+
+                <h2 className="text-lg font-bold text-slate-900">
+                  Import Report
+                </h2>
+              </div>
+
+              <div
+                className={`mb-5 rounded-xl border p-4 text-sm font-semibold ${
+                  result.success
+                    ? "border-green-200 bg-green-50 text-green-800"
+                    : "border-red-200 bg-red-50 text-red-800"
+                }`}
+              >
+                {result.message}
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-xl bg-blue-50 p-4">
+                  <p className="text-sm text-blue-700">Total Rows</p>
+                  <p className="mt-1 text-2xl font-extrabold text-blue-900">
+                    {result.totalRows ?? 0}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-green-50 p-4">
+                  <p className="text-sm text-green-700">Imported</p>
+                  <p className="mt-1 text-2xl font-extrabold text-green-900">
+                    {result.insertedCount ?? 0}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-yellow-50 p-4">
+                  <p className="text-sm text-yellow-700">Skipped</p>
+                  <p className="mt-1 text-2xl font-extrabold text-yellow-900">
+                    {result.skippedCount ?? 0}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-red-50 p-4">
+                  <p className="text-sm text-red-700">Failed</p>
+                  <p className="mt-1 text-2xl font-extrabold text-red-900">
+                    {result.failedCount ?? 0}
+                  </p>
+                </div>
+              </div>
+
+              {result.errors?.length > 0 && (
+                <div className="mt-5">
+                  <h3 className="mb-3 font-bold text-red-700">
+                    Import Cancelled - Duplicate / Invalid Rows
+                  </h3>
+
+                  <div className="max-h-64 overflow-auto rounded-lg border border-red-100">
+                    {result.errors.map((item, index) => (
+                      <div
+                        key={index}
+                        className="border-b border-red-100 p-3 text-sm"
+                      >
+                        <strong>Excel Row {item.rowNumber}:</strong>{" "}
+                        {item.message}
+
+                        {item.enrollmentNo && (
+                          <span className="ml-2 text-slate-500">
+                            ({item.enrollmentNo})
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={downloadErrorReport}
+                    className="mt-4 flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+                  >
+                    <Download size={17} />
+                    Download Error Report
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Import button */}
+          {headers.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div>
+                <p className="font-bold text-slate-900">
+                  Ready to Import?
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  If even one Enrollment Number already exists in the
+                  database or Excel, the entire import will be cancelled.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleImport}
+                disabled={
+                  importing ||
+                  loading ||
+                  missingFields.length > 0
+                }
+                className="flex items-center gap-2 rounded-xl bg-blue-700 px-6 py-3 font-bold text-white shadow-md transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+              >
+                {importing ? (
+                  <>
+                    <RefreshCw size={18} className="animate-spin" />
+                    Importing...
+                  </>
+                ) : (
+                  <>
+                    <Database size={18} />
+                    Import Students
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          <p className="mt-6 text-center text-xs text-slate-400">
+            Government Polytechnic, Ambad | Student Database Management
+          </p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
