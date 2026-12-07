@@ -34,6 +34,12 @@ const studentSchema = new mongoose.Schema(
       trim: true,
     },
 
+    aadhaarNo: {
+  type: String,
+  default: "",
+  trim: true,
+},
+
     instituteName: {
       type: String,
       default: "Government Polytechnic, Ambad",
@@ -109,6 +115,14 @@ const studentSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    
+    reasonOfLeaving: {
+  type: String,
+  enum: ["Passed", "Failed", "Clarify"],
+  default: "",
+  trim: true,
+},
+
     tcGenerationCount: {
       type: Number,
       default: 0,

@@ -21,7 +21,7 @@ import StudentsRecord from "./pages/EditStudent.jsx";
 import Login from "./components/login.jsx";
 import TCHistory from "./pages/TCHistory.jsx";
 import BonafideHistory from "./pages/BonafideHistory.jsx";
-
+import YearWiseStudents from "./pages/YearWiseStudents.jsx";
 import ExcelImport from "./pages/ExcelImport.jsx";
 
 
@@ -188,6 +188,15 @@ function AppContent() {
           </ProtectedRoute>
         }
       />
+
+        <Route
+  path="/year-wise-students"
+  element={
+    <ProtectedRoute token={token}>
+      <YearWiseStudents />
+    </ProtectedRoute>
+  }
+/>
 
       <Route
         path="/GenerateBonafide"

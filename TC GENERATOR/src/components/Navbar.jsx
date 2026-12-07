@@ -14,6 +14,7 @@ import {
   BookOpen,
   ShieldCheck,
   FileSpreadsheet,
+  GraduationCap,
 } from "lucide-react";
 
 const navItems = [
@@ -21,7 +22,11 @@ const navItems = [
   { name: "New Admission", path: "/admissions", icon: UserRoundPlus },
   { name: "Student Records", path: "/studentsrecord", icon: UsersRound },
   { name: "Generate TC", path: "/tc", icon: FileText },
-  { name: "TC Approval", path: "/admin/tc-approval-requests", icon: ShieldCheck },
+  {
+    name: "TC Approval",
+    path: "/admin/tc-approval-requests",
+    icon: ShieldCheck,
+  },
 ];
 
 const moreItems = [
@@ -31,12 +36,6 @@ const moreItems = [
     icon: FileCheck,
     color: "text-cyan-700",
   },
-  /* {
-    name: "Student History",
-    path: "/studentsrecord",
-    icon: History,
-    color: "text-purple-700",
-  },*/
   {
     name: "Certificate History",
     path: "/certificates",
@@ -55,13 +54,18 @@ const moreItems = [
     icon: BookOpen,
     color: "text-blue-700",
   },
-  
   {
-  name: "Excel Student Import",
-  path: "/admin/excel-import",
-  icon: FileSpreadsheet,
-  color: "text-green-700",
-},
+    name: "Excel Student Import",
+    path: "/admin/excel-import",
+    icon: FileSpreadsheet,
+    color: "text-green-700",
+  },
+  {
+    name: "Year Wise Students",
+    path: "/year-wise-students",
+    icon: GraduationCap,
+    color: "text-indigo-700",
+  },
 ];
 
 const SESSIONS = ["2024-2025", "2025-2026", "2026-2027"];
@@ -75,26 +79,35 @@ function Navbar() {
   const moreRef = useRef(null);
   const sessionRef = useRef(null);
 
-  // dropdown ke bahar click karne par band ho jaye
+  // Dropdown ke bahar click karne par band ho jaye
   useEffect(() => {
     const handleClick = (e) => {
-      if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
-      if (sessionRef.current && !sessionRef.current.contains(e.target)) setSessionOpen(false);
+      if (moreRef.current && !moreRef.current.contains(e.target)) {
+        setMoreOpen(false);
+      }
+
+      if (sessionRef.current && !sessionRef.current.contains(e.target)) {
+        setSessionOpen(false);
+      }
     };
+
     document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+    };
   }, []);
 
   const activeCls = "bg-blue-700 text-white shadow-md";
   const idleCls = "text-slate-200 hover:bg-white/10 hover:text-white";
 
-  // Desktop links: compact, taaki sab ek hi line me aaye
+  // Desktop links
   const desktopLink = ({ isActive }) =>
     `flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
       isActive ? activeCls : idleCls
     }`;
 
-  // Mobile links: bade aur full width
+  // Mobile links
   const mobileLink = ({ isActive }) =>
     `flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${
       isActive ? activeCls : idleCls
@@ -103,29 +116,37 @@ function Navbar() {
   const closeMenus = () => {
     setMoreOpen(false);
     setMobileOpen(false);
+    setSessionOpen(false);
   };
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0c1b32] text-white shadow-lg">
       <div className="mx-auto flex max-w-[1800px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 lg:px-6 xl:flex-nowrap 2xl:px-8">
-        {/* ---------- Brand ---------- */}
-        <Link to="/" onClick={closeMenus} className="flex shrink-0 items-center gap-3">
+
+        {/* Brand */}
+        <Link
+          to="/"
+          onClick={closeMenus}
+          className="flex shrink-0 items-center gap-3"
+        >
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="Government Polytechnic Ambad"
             className="h-14 w-14 rounded-full bg-white object-contain xl:h-12 xl:w-12 2xl:h-14 2xl:w-14"
           />
+
           <div>
             <h1 className="text-base font-extrabold tracking-wide sm:text-lg xl:text-base 2xl:text-xl">
               GOVERNMENT POLYTECHNIC, AMBAD
             </h1>
+
             <p className="mt-0.5 hidden text-sm text-slate-300 sm:block xl:hidden 2xl:block">
               College Admission &amp; Certificate Management Portal
             </p>
           </div>
         </Link>
 
-        {/* ---------- Mobile toggle ---------- */}
+        {/* Mobile Toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
@@ -136,7 +157,7 @@ function Navbar() {
           {mobileOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
 
-        {/* ---------- Desktop navigation ---------- */}
+        {/* Desktop Navigation */}
         <nav className="order-last hidden w-full items-center gap-1 border-t border-white/10 pt-3 lg:flex xl:order-none xl:ml-auto xl:w-auto xl:border-0 xl:pt-0">
           {navItems.map(({ name, path, icon: Icon }) => (
             <NavLink
@@ -146,26 +167,30 @@ function Navbar() {
               onClick={closeMenus}
               className={desktopLink}
             >
-              {/* xl se 2xl ke beech icons hide, jagah bachane ke liye */}
               <Icon size={18} className="xl:max-2xl:hidden" />
               {name}
             </NavLink>
           ))}
 
-          {/* More dropdown */}
+          {/* More Dropdown */}
           <div className="relative" ref={moreRef}>
             <button
               type="button"
               onClick={() => setMoreOpen(!moreOpen)}
               aria-expanded={moreOpen}
               className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-                moreOpen ? "bg-white/10 text-white" : "text-slate-200 hover:bg-white/10"
+                moreOpen
+                  ? "bg-white/10 text-white"
+                  : "text-slate-200 hover:bg-white/10"
               }`}
             >
               More
+
               <ChevronDown
                 size={16}
-                className={`transition-transform ${moreOpen ? "rotate-180" : ""}`}
+                className={`transition-transform ${
+                  moreOpen ? "rotate-180" : ""
+                }`}
               />
             </button>
 
@@ -187,12 +212,15 @@ function Navbar() {
           </div>
         </nav>
 
-        {/* ---------- Academic session (compact) ---------- */}
+        {/* Academic Session */}
         <div
           ref={sessionRef}
           className="relative flex w-full shrink-0 flex-col rounded-xl border border-white/10 bg-white/5 px-4 py-2 sm:w-44 lg:ml-auto xl:ml-0"
         >
-          <span className="text-[11px] leading-4 text-slate-400">Academic Session</span>
+          <span className="text-[11px] leading-4 text-slate-400">
+            Academic Session
+          </span>
+
           <button
             type="button"
             onClick={() => setSessionOpen(!sessionOpen)}
@@ -200,11 +228,15 @@ function Navbar() {
             className="flex items-center justify-between gap-2 text-base leading-6"
           >
             <strong>{session}</strong>
+
             <ChevronDown
               size={16}
-              className={`transition-transform ${sessionOpen ? "rotate-180" : ""}`}
+              className={`transition-transform ${
+                sessionOpen ? "rotate-180" : ""
+              }`}
             />
           </button>
+
           <span className="flex items-center gap-1.5 text-[11px] leading-4 text-emerald-400">
             <i className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             Administrative Portal
@@ -232,7 +264,7 @@ function Navbar() {
           )}
         </div>
 
-        {/* ---------- Mobile navigation ---------- */}
+        {/* Mobile Navigation */}
         {mobileOpen && (
           <div className="order-last w-full space-y-1 border-t border-white/10 pt-3 lg:hidden">
             {navItems.map(({ name, path, icon: Icon }) => (
@@ -252,14 +284,14 @@ function Navbar() {
               More Services
             </p>
 
-            {moreItems.map(({ name, path, icon: Icon }) => (
+            {moreItems.map(({ name, path, icon: Icon, color }) => (
               <Link
                 key={path}
                 to={path}
                 onClick={closeMenus}
                 className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm text-slate-200 hover:bg-white/10"
               >
-                <Icon size={19} />
+                <Icon size={19} className={color} />
                 {name}
               </Link>
             ))}
