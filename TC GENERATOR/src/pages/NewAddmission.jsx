@@ -153,7 +153,7 @@ const API_BASE_URL = (
 ).replace(/\/$/, "");
 
 const inputClass =
-  "w-full rounded-xl border border-violet-200/75 bg-white/60 px-3 py-2.5 text-sm text-slate-950 shadow-sm shadow-purple-950/5 outline-none backdrop-blur-md transition placeholder:text-slate-500 focus:border-violet-500 focus:ring-4 focus:ring-violet-200/60";
+  "w-full rounded-xl border border-blue-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100";
 
 function Field({
   label,
@@ -169,7 +169,7 @@ function Field({
     <div className="min-w-0">
       <label
         htmlFor={name}
-        className="mb-1.5 block text-sm font-bold text-[#170D2B] drop-shadow-[0_1px_1px_rgba(255,255,255,0.35)]"
+        className="mb-1.5 block text-sm font-semibold text-slate-200"
       >
         {label}
         {required && <span className="ml-1 text-red-400">*</span>}
@@ -179,7 +179,7 @@ function Field({
         {Icon && (
           <Icon
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-violet-500"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-500"
           />
         )}
 
@@ -209,7 +209,7 @@ function SelectField({
     <div className="min-w-0">
       <label
         htmlFor={name}
-        className="mb-1.5 block text-sm font-bold text-[#170D2B] drop-shadow-[0_1px_1px_rgba(255,255,255,0.35)]"
+        className="mb-1.5 block text-sm font-semibold text-slate-200"
       >
         {label}
       </label>
@@ -235,12 +235,12 @@ function SelectField({
 
 function SectionHeading({ children, icon: Icon }) {
   return (
-    <div className="mb-4 flex items-center gap-3 rounded-xl border border-white/55 bg-white/20 px-4 py-3 shadow-sm shadow-purple-950/10 backdrop-blur-md">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100">
-        <Icon size={19} className="text-violet-600" />
+    <div className="mb-4 flex items-center gap-3 rounded-xl border border-cyan-400/20 bg-white/5 px-4 py-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan-400/10">
+        <Icon size={19} className="text-cyan-400" />
       </div>
 
-      <h3 className="font-bold text-[#170D2B]">{children}</h3>
+      <h3 className="font-bold text-white">{children}</h3>
     </div>
   );
 }
@@ -370,7 +370,7 @@ export default function NewAdmission() {
   };
 
   return (
-    <div className="min-h-screen text-slate-900">
+    <div className="min-h-screen text-white">
       {/* College Background */}
       <div
         aria-hidden="true"
@@ -383,7 +383,7 @@ export default function NewAdmission() {
       {/* Dark Overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-purple-950/20"
+        className="pointer-events-none fixed inset-0 z-0 bg-slate-950/65"
       />
 
       <div className="relative z-10">
@@ -394,25 +394,25 @@ export default function NewAdmission() {
         <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-10">
           <Link
             to="/"
-            className="mb-6 inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-white/90 px-4 py-2.5 text-sm font-semibold text-purple-900 shadow-lg shadow-purple-950/10 backdrop-blur-md transition hover:border-violet-400 hover:bg-white"
+            className="mb-6 inline-flex items-center gap-2 rounded-xl border border-cyan-400/30 bg-[#0c1b32]/90 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:border-cyan-400 hover:bg-blue-900"
           >
             <ArrowLeft size={17} />
             Back to Home
           </Link>
 
           {/* Page Heading */}
-          <section className="mb-6 flex w-full max-w-[500px] flex-col gap-4 rounded-2xl border border-white/55 bg-white/20 p-5 shadow-xl shadow-purple-950/10 backdrop-blur-md sm:flex-row sm:items-center sm:p-6">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-400 text-white shadow-lg shadow-purple-900/40">
+          <section className="mb-6 flex w-full max-w-[500px] flex-col gap-4 rounded-2xl border border-cyan-400/30 bg-[#0c1b32]/95 p-5 shadow-2xl backdrop-blur-xl sm:flex-row sm:items-center sm:p-6">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-400 text-white shadow-lg shadow-blue-900/40">
               <GraduationCap size={34} />
             </div>
 
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-violet-700">
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-cyan-400">
                 Student Management Portal
               </p>
 
-              <h2 className="mt-1 text-3xl font-extrabold text-slate-900 sm:text-4xl">
-                New <span className="text-violet-600">Admission</span>
+              <h2 className="mt-1 text-3xl font-extrabold text-white sm:text-4xl">
+                New <span className="text-cyan-400">Admission</span>
               </h2>
             </div>
           </section>
@@ -420,19 +420,19 @@ export default function NewAdmission() {
           {/* Admission Form */}
           <form
             onSubmit={handleSubmit}
-            className="overflow-hidden rounded-[28px] border border-violet-200/65 bg-white/15 shadow-[0_0_24px_rgba(168,85,247,0.16),0_18px_55px_rgba(76,29,149,0.12)] backdrop-blur-md"
+            className="overflow-hidden rounded-2xl border border-cyan-400/30 bg-[#0c1b32]/95 shadow-2xl backdrop-blur-xl"
           >
-            <div className="flex items-center gap-3 border-b border-white/45 bg-white/20 px-5 py-4 backdrop-blur-md sm:px-7">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white shadow-lg">
+            <div className="flex items-center gap-3 border-b border-white/10 bg-white/5 px-5 py-4 sm:px-7">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-lg">
                 <ClipboardList size={22} />
               </div>
 
               <div>
-                <h3 className="font-extrabold text-[#170D2B]">
+                <h3 className="font-extrabold text-white">
                   Student & Record Details
                 </h3>
 
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-400">
                   Official register and institute information
                 </p>
               </div>
@@ -731,13 +731,13 @@ export default function NewAdmission() {
                   )}
 
                    
-                  <SelectField
-  label="Branch"
-  name="branch"
-  value={form.branch}
+                 <SelectField
+  label="(14) Course in Which Admitted"
+  name="course"
+  value={form.course}
   onChange={handleChange}
   options={[
-    "Information Technology",
+     "Information Technology",
     "Computer Engineering",
     "Electronics and Telecommunication",
     "Electrical Engineering",
@@ -745,6 +745,7 @@ export default function NewAdmission() {
     "Civil Engineering",
   ]}
 />
+                  
 
                   <SelectField
                     label="Year"
@@ -823,8 +824,8 @@ export default function NewAdmission() {
                 <p
                   role="status"
                   className={`rounded-xl border p-4 text-sm leading-6 ${messageType === "success"
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                      : "border-red-300 bg-red-50 text-red-800"
+                      ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
+                      : "border-red-400/30 bg-red-400/10 text-red-100"
                     }`}
                 >
                   {message}
@@ -832,9 +833,9 @@ export default function NewAdmission() {
               )}
 
               {/* Actions */}
-              <div className="flex flex-col gap-4 border-t border-violet-200/80 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs font-bold text-slate-950 drop-shadow-sm">
-                  <span className="text-red-600">*</span> Required fields
+              <div className="flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-slate-400">
+                  <span className="text-red-400">*</span> Required fields
                 </p>
 
                 <div className="flex flex-col-reverse gap-3 sm:flex-row">
@@ -842,7 +843,7 @@ export default function NewAdmission() {
                     type="button"
                     onClick={handleReset}
                     disabled={isSaving}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white/85 px-5 py-3 text-sm font-bold text-purple-900 shadow-sm transition hover:border-violet-400 hover:bg-white disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-slate-200 transition hover:border-cyan-400/40 hover:bg-white/10 disabled:opacity-50"
                   >
                     <RotateCcw size={17} />
                     Reset Form
@@ -851,7 +852,7 @@ export default function NewAdmission() {
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 via-violet-600 to-fuchsia-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-purple-900/25 transition hover:-translate-y-0.5 hover:from-purple-800 hover:to-fuchsia-600 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/40 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-cyan-600 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Send size={17} />
                     {isSaving ? "Saving..." : "Submit Admission"}
@@ -859,7 +860,7 @@ export default function NewAdmission() {
                 </div>
               </div>
 
-              <p className="text-xs font-semibold leading-5 text-slate-950 drop-shadow-sm">
+              <p className="text-xs leading-5 text-slate-400">
                 Note: Student information will be saved through the college
                 backend API.
               </p>
@@ -867,7 +868,7 @@ export default function NewAdmission() {
           </form>
 
           {/* Footer */}
-          <footer className="py-7 text-center text-xs font-medium text-white drop-shadow">
+          <footer className="py-7 text-center text-xs text-slate-300">
             Government Polytechnic, Ambad · Admission Portal 2026–2027
           </footer>
         </main>
