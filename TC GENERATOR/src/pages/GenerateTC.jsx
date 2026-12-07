@@ -856,7 +856,7 @@
 //           </div>
 //         </header> */}
 //         {/* <div className="relative z-10">
- 
+
 //   <Navbar />
 //   </div>  */}
 //         <Navbar />
@@ -1917,9 +1917,9 @@
 //         }
 //       `}</style>
 //     </div>
-    
+
 //   );
-  
+
 // }
 
 // /* =========================================================
@@ -2519,347 +2519,1043 @@ function TransferCertificate({ data = {}, certificate = {} }) {
 
     return (
       <div className="space-y-1 font-normal text-[13.5px] leading-relaxed">
-        <div>(i) {course} With Result Fail in Exam Summer 2026</div>
-        <div>(ii) As per the request of candidate/parent</div>
+
       </div>
     );
   };
 
+  // const renderPaper = (id) => (
+  //   <div
+  //     id={id}
+  //     className="lc-paper relative mx-auto w-full max-w-[840px] border-2 border-black bg-[#E2EDE2] p-2 text-black shadow-2xl"
+  //     style={{
+  //       fontFamily: "'Tinos', 'Times New Roman', Times, serif",
+  //     }}
+  //   >
+  //     <div className="flex h-full flex-col justify-between border border-black bg-[#E2EDE2] p-5 sm:p-8">
+  //       <div>
+  //         <div className="flex items-center justify-between border-b border-black pb-2.5">
+  //           <div className="flex flex-shrink-0 items-center justify-center pl-1">
+  //             {!imgError ? (
+  //               <img
+  //                 src={dteLogoPng}
+  //                 alt="Maharashtra Government DTE emblem"
+  //                 className="h-16 w-16 flex-shrink-0 object-contain grayscale contrast-125 sm:h-20 sm:w-20"
+  //                 onError={() => setImgError(true)}
+  //               />
+  //             ) : (
+  //               <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-black text-center text-[9px] font-bold sm:h-20 sm:w-20">
+  //                 MAHARASHTRA
+  //                 <br />
+  //                 GOVERNMENT
+  //               </div>
+  //             )}
+  //           </div>
+
+  //           <div className="flex-1 px-2 text-center">
+  //             <div className="text-[13.5px] font-normal leading-tight">
+  //               Maharashtra Government
+  //             </div>
+
+  //             <div className="mt-0.5 text-[12px] italic font-normal leading-tight">
+  //               (Under Directorate of Technical Education, Mumbai M.S.)
+  //             </div>
+
+  //             <h1 className="my-1 text-[19px] font-bold uppercase leading-snug tracking-tight sm:text-[23px]">
+  //               GOVERNMENT POLYTECHNIC, AMBAD
+  //             </h1>
+
+  //             <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
+  //               Mhada Colony, Pachod Road, Ambad, Dist. Jalna - 431 204
+  //             </div>
+
+  //             <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
+  //               Phone: 02483 275110
+  //             </div>
+
+  //             <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-3 text-[9.5px] font-normal leading-tight sm:text-[11px]">
+  //               <span>Email: principal.gpambad@dtemaharashtra.gov.in</span>
+  //               <span>Website: www.gpambad.ac.in</span>
+  //             </div>
+  //           </div>
+
+  //           <div
+  //             className="h-16 w-16 flex-shrink-0 opacity-0 sm:h-20 sm:w-20"
+  //             aria-hidden="true"
+  //           />
+  //         </div>
+
+  //         <div className="mb-2 mt-3 text-center">
+  //           <h2 className="inline-block text-[16px] font-bold uppercase tracking-normal sm:text-[17px]">
+  //             ** LEAVING CERTIFICATE ** (Original Copy)
+  //           </h2>
+
+  //           <p className="mx-auto mt-1 max-w-2xl px-2 text-[9px] font-normal leading-normal sm:px-4 sm:text-[10px]">
+  //             No change in any entry in the certificate shall be made
+  //             except by the issuing authority and any infringements of
+  //             this requirement are liable to involve the imposition of
+  //             penalty even that of rustication.
+  //           </p>
+  //         </div>
+
+  //         <div className="mb-3 mt-2 text-[14px] font-normal">
+  //           TC NO. : <span className="text-[14.5px]">{display(tcNo)}</span>
+  //         </div>
+
+  //         <div className="mb-3 text-[14px] font-normal">
+  //           Aadhar No. :
+  //           <span className="ml-2 text-[14.5px]">
+  //             {display(student.adharNumber)}
+  //           </span>
+  //         </div>
+  //       </div>
+
+  //       <div className="flex-1 space-y-3.5 py-1 text-[12px] font-normal leading-relaxed sm:space-y-4 sm:text-[13.5px]">
+  //         <div className="flex flex-wrap items-baseline justify-between gap-y-1">
+  //           <div className="flex min-w-0 items-baseline">
+  //             <span className="w-7 flex-shrink-0">1.</span>
+  //             <span>Registration No. :</span>
+  //             <span className="ml-2 break-words uppercase">
+  //               {display(registrationNo)}
+  //             </span>
+  //           </div>
+
+  //           <div className="mr-1 flex items-baseline sm:mr-8">
+  //             <span>Enrollment No. :</span>
+  //             <span className="ml-2 break-all">
+  //               {display(enrollmentNo)}
+  //             </span>
+  //           </div>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">2.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">
+  //             Name of Institute
+  //           </span>
+  //           <span className="mr-3">:</span>
+  //           <span className="break-words uppercase">{instituteName}</span>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">3.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">
+  //             Name of Candidate
+  //           </span>
+  //           <span className="mr-3">:</span>
+  //           <span className="break-words uppercase tracking-wide">
+  //             {display(candidateName)}
+  //           </span>
+  //         </div>
+
+  //         <div className="flex flex-wrap items-baseline justify-between gap-y-1">
+  //           <div className="flex min-w-0 items-baseline">
+  //             <span className="w-7 flex-shrink-0">4.</span>
+  //             <span className="w-44 flex-shrink-0 sm:w-64">
+  //               Mother&apos;s Name
+  //             </span>
+  //             <span className="mr-3">:</span>
+  //             <span className="break-words uppercase">
+  //               {display(student.motherName)}
+  //             </span>
+  //           </div>
+
+  //           <div className="flex items-baseline sm:w-80">
+  //             <span className="w-28 flex-shrink-0">Mother Tongue</span>
+  //             <span className="mr-3">:</span>
+  //             <span className="uppercase">
+  //               {display(student.motherTongue, "MARATHI")}
+  //             </span>
+  //           </div>
+  //         </div>
+
+  //         <div className="flex flex-wrap items-baseline justify-between gap-y-1">
+  //           <div className="flex min-w-0 items-baseline">
+  //             <span className="w-7 flex-shrink-0">5.</span>
+  //             <span className="w-44 flex-shrink-0 sm:w-64">
+  //               Race and Caste
+  //             </span>
+  //             <span className="mr-3">:</span>
+  //             <span className="break-words uppercase">
+  //               {display(raceAndCaste, "")}
+  //               {subCaste ? ` (${subCaste})` : ""}
+  //               {!raceAndCaste && !subCaste ? "—" : ""}
+  //             </span>
+  //           </div>
+
+  //           <div className="flex items-baseline sm:w-80">
+  //             <span className="w-28 flex-shrink-0">Religion</span>
+  //             <span className="mr-3">:</span>
+  //             <span className="uppercase">
+  //               {display(student.religion, "HINDU")}
+  //             </span>
+  //           </div>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">6.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">
+  //             Place of Birth
+  //           </span>
+  //           <span className="mr-3">:</span>
+  //           <span className="break-words uppercase">
+  //             {display(student.placeOfBirth)}
+  //           </span>
+  //         </div>
+
+  //         <div className="flex flex-wrap items-baseline justify-between gap-y-1">
+  //           <div className="flex items-baseline">
+  //             <span className="w-7 flex-shrink-0">7.</span>
+  //             <span className="w-44 flex-shrink-0 sm:w-64">
+  //               Date of Birth
+  //             </span>
+  //             <span className="mr-3">:</span>
+  //             <span>
+  //               {formatDateDDMMYYYY(student.dateOfBirth || student.dob)}
+  //             </span>
+  //           </div>
+
+  //           <div className="flex items-baseline sm:w-80">
+  //             <span className="w-28 flex-shrink-0">Nationality</span>
+  //             <span className="mr-3">:</span>
+  //             <span>{display(student.nationality, "Indian")}</span>
+  //           </div>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">8.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">
+  //             Date of Birth in words
+  //           </span>
+  //           <span className="mr-3">:</span>
+  //           <span className="break-words">
+  //             {display(student.dobInWords)}
+  //           </span>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">9.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">
+  //             Last School Attended
+  //           </span>
+  //           <span className="mr-3">:</span>
+  //           <span className="break-words">
+  //             {display(
+  //               student.lastInstituteAttended || student.lastInstitute
+  //             )}
+  //           </span>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">10.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">
+  //             Date of Admission
+  //           </span>
+  //           <span className="mr-3">:</span>
+  //           <span>
+  //             {formatDateDDMMYYYY(
+  //               student.dateOfAdmission || student.admissionDate
+  //             )}
+  //           </span>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">11.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">Progress</span>
+  //           <span className="mr-3">:</span>
+  //           <span>{display(student.progress, "Good")}</span>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">12.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">Conduct</span>
+  //           <span className="mr-3">:</span>
+  //           <span>{display(student.conduct, "Good")}</span>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">13.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">
+  //             Date of Leaving this Institute
+  //           </span>
+  //           <span className="mr-3">:</span>
+  //           <span>
+  //             {formatDateDDMMYYYY(
+  //               student.dateOfLeaving ||
+  //               student.leavingDate ||
+  //               issueDate
+  //             )}
+  //           </span>
+  //         </div>
+
+  //         <div className="space-y-1">
+  //           <div className="flex items-baseline">
+  //             <span className="w-7 flex-shrink-0">14.</span>
+  //             <span className="w-44 flex-shrink-0 sm:w-64">
+  //               Course in which he/she admitted
+  //             </span>
+  //             <span className="mr-3">:</span>
+  //             <span className="break-words">{display(course)}</span>
+  //           </div>
+
+  //           <div className="flex items-baseline pl-16 sm:pl-72">
+  //             <span className="w-16 flex-shrink-0">Year</span>
+  //             <span className="mr-3">:</span>
+  //             <span>{display(yearOfStudy)}</span>
+  //           </div>
+  //         </div>
+
+  //         <div className="flex items-start">
+  //           <span className="w-7 flex-shrink-0 pt-0.5">15.</span>
+  //           <span className="w-44 flex-shrink-0 pt-0.5 sm:w-64">
+  //             Reason of Leaving this Institute :
+  //           </span>
+  //           <div className="min-w-0 flex-1">
+  //             {renderReasonOfLeaving()}
+  //           </div>
+  //         </div>
+
+  //         <div className="flex items-baseline">
+  //           <span className="w-7 flex-shrink-0">16.</span>
+  //           <span className="w-44 flex-shrink-0 sm:w-64">Remark</span>
+  //           <span className="mr-3">:</span>
+  //           <span className="break-words">
+  //             {display(
+  //               student.remarks,
+  //               "Certified that student record is complete and fees cleared."
+  //             )}
+  //           </span>
+  //         </div>
+  //       </div>
+
+  //       <div className="mt-8 pt-3">
+  //         <div className="mb-3.5 border-t border-black" />
+
+  //         <div className="mb-6 text-left text-[12px] font-normal sm:text-[13.5px]">
+  //           Certified that the above information is in accordance with
+  //           the Polytechnic / Institute Register.
+  //         </div>
+
+  //         <div className="grid grid-cols-3 items-end pb-2 text-[12px] font-normal sm:text-[13.5px]">
+  //           <div className="space-y-1.5">
+  //             <div>
+  //               Date&nbsp;&nbsp;: {formatDateDDMMYYYY(issueDate)}
+  //             </div>
+  //             <div>Place&nbsp;: Ambad</div>
+  //           </div>
+
+  //           <div className="text-center">
+  //             <div className="h-16" />
+  //             <div>Clerk</div>
+  //             <div className="text-[11px] sm:text-[12px]">
+  //               (Student Section)
+  //             </div>
+  //           </div>
+
+  //           <div className="flex flex-col items-center text-center">
+  //             <div className="h-16" />
+  //             <div className="text-[13px] font-bold uppercase sm:text-[14px]">
+  //               PRINCIPAL
+  //             </div>
+  //             <div className="text-[10px] leading-tight sm:text-[12px]">
+  //               Government Polytechnic Ambad
+  //             </div>
+  //           </div>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   </div>
+  // );
+
+
+
+  // const renderPaper = (id) => (
+  //   <div
+  //     id={id}
+  //     className="lc-paper relative mx-auto w-full max-w-[840px] border-2 border-black bg-[#E2EDE2] p-2 text-black shadow-2xl"
+  //     style={{
+  //       fontFamily: "'Tinos', 'Times New Roman', Times, serif",
+  //     }}
+  //   >
+  //     <div className="flex h-full flex-col justify-between border border-black bg-[#E2EDE2] p-5 sm:p-8">
+  //       <div>
+  //         {/* HEADER */}
+  //         <div className="flex items-center justify-between border-b border-black pb-2.5">
+  //           <div className="flex flex-shrink-0 items-center justify-center pl-1">
+  //             {!imgError ? (
+  //               <img
+  //                 src={dteLogoPng}
+  //                 alt="Maharashtra Government DTE emblem"
+  //                 className="h-16 w-16 flex-shrink-0 object-contain grayscale contrast-125 sm:h-20 sm:w-20"
+  //                 onError={() => setImgError(true)}
+  //               />
+  //             ) : (
+  //               <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-black text-center text-[9px] font-bold sm:h-20 sm:w-20">
+  //                 MAHARASHTRA
+  //                 <br />
+  //                 GOVERNMENT
+  //               </div>
+  //             )}
+  //           </div>
+
+  //           <div className="flex-1 px-2 text-center">
+  //             <div className="text-[13.5px] font-normal leading-tight">
+  //               Maharashtra Government
+  //             </div>
+
+  //             <div className="mt-0.5 text-[12px] italic font-normal leading-tight">
+  //               (Under Directorate of Technical Education, Mumbai M.S.)
+  //             </div>
+
+  //             <h1 className="my-1 text-[19px] font-bold uppercase leading-snug tracking-tight sm:text-[23px]">
+  //               GOVERNMENT POLYTECHNIC, AMBAD
+  //             </h1>
+
+  //             <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
+  //               Mhada Colony, Pachod Road, Ambad, Dist. Jalna - 431 204
+  //             </div>
+
+  //             <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
+  //               Phone: 02483 275110
+  //             </div>
+
+  //             <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-3 text-[9.5px] font-normal leading-tight sm:text-[11px]">
+  //               <span>Email: principal.gpambad@dtemaharashtra.gov.in</span>
+  //               <span>Website: www.gpambad.ac.in</span>
+  //             </div>
+  //           </div>
+
+  //           <div
+  //             className="h-16 w-16 flex-shrink-0 opacity-0 sm:h-20 sm:w-20"
+  //             aria-hidden="true"
+  //           />
+  //         </div>
+
+  //         {/* CERTIFICATE TITLE */}
+  //         <div className="mb-2 mt-3 text-center">
+  //           <h2 className="inline-block text-[16px] font-bold uppercase tracking-normal sm:text-[17px]">
+  //             ** LEAVING CERTIFICATE ** (Original Copy)
+  //           </h2>
+
+  //           <p className="mx-auto mt-1 max-w-2xl px-2 text-[9px] font-normal leading-normal sm:px-4 sm:text-[10px]">
+  //             No change in any entry in the certificate shall be made
+  //             except by the issuing authority and any infringements of
+  //             this requirement are liable to involve the imposition of
+  //             penalty even that of rustication.
+  //           </p>
+  //         </div>
+
+  //         {/* TC NUMBER */}
+  //         <div className="mb-3 mt-2 text-[14px] font-normal">
+  //           TC NO. : <span className="text-[14.5px]">{display(tcNo)}</span>
+  //         </div>
+  //       </div>
+
+  //       <div className="flex-1 space-y-3.5 py-1 text-[12px] font-normal leading-relaxed sm:space-y-4 sm:text-[13.5px]">
+
+  //         {/* 1. REGISTRATION + ENROLLMENT */}
+  //         <div className="grid grid-cols-[28px_112px_12px_minmax(0,1fr)_105px_12px_115px] items-baseline gap-x-1">
+  //           <span>1.</span>
+  //           <span className="whitespace-nowrap">Registration No.</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-all uppercase">
+  //             {display(registrationNo)}
+  //           </span>
+  //           <span className="whitespace-nowrap">Enrollment No.</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-all">
+  //             {display(enrollmentNo)}
+  //           </span>
+  //         </div>
+
+  //         {/* 2. AADHAAR NUMBER */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>2.</span>
+  //           <span>Aadhaar Number</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-all">
+  //             {display(student.adharNumber)}
+  //           </span>
+  //         </div>
+
+  //         {/* 3. NAME OF INSTITUTE */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>3.</span>
+  //           <span>Name of Institute</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words uppercase">
+  //             {instituteName}
+  //           </span>
+  //         </div>
+
+  //         {/* 4. NAME OF CANDIDATE */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>4.</span>
+  //           <span>Name of Candidate</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words uppercase tracking-wide">
+  //             {display(candidateName)}
+  //           </span>
+  //         </div>
+
+  //         {/* 5. MOTHER'S NAME + MOTHER TONGUE */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)_112px_12px_100px] items-baseline">
+  //           <span>5.</span>
+  //           <span>Mother&apos;s Name</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words uppercase">
+  //             {display(student.motherName)}
+  //           </span>
+  //           <span className="whitespace-nowrap">Mother Tongue</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words uppercase">
+  //             {display(student.motherTongue, "MARATHI")}
+  //           </span>
+  //         </div>
+
+  //         {/* 6. RACE AND CASTE + RELIGION */}
+  //        <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)_112px_12px_100px] items-baseline">
+  //           <span>6.</span>
+  //           <span>Race and Caste</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words uppercase">
+  //             {display(raceAndCaste, "")}
+  //             {subCaste ? ` (${subCaste})` : ""}
+  //             {!raceAndCaste && !subCaste ? "—" : ""}
+  //           </span>
+  //           <span>Religion</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words uppercase">
+  //             {display(student.religion, "HINDU")}
+  //           </span>
+  //         </div>
+
+  //         {/* 7. PLACE OF BIRTH */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>7.</span>
+  //           <span>Place of Birth</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words uppercase">
+  //             {display(student.placeOfBirth)}
+  //           </span>
+  //         </div>
+
+  //         {/* 8. DATE OF BIRTH + NATIONALITY */}
+  //        <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)_112px_12px_100px] items-baseline">
+  //           <span>8.</span>
+  //           <span>Date of Birth</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words">
+  //             {formatDateDDMMYYYY(student.dateOfBirth || student.dob)}
+  //           </span>
+  //           <span>Nationality</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words">
+  //             {display(student.nationality, "Indian")}
+  //           </span>
+  //         </div>
+
+  //         {/* 9. DATE OF BIRTH IN WORDS */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>9.</span>
+  //           <span>Date of Birth in words</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words">
+  //             {display(student.dobInWords)}
+  //           </span>
+  //         </div>
+
+  //         {/* 10. LAST SCHOOL ATTENDED */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>10.</span>
+  //           <span>Last School Attended</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words">
+  //             {display(
+  //               student.lastInstituteAttended || student.lastInstitute
+  //             )}
+  //           </span>
+  //         </div>
+
+  //         {/* 11. DATE OF ADMISSION */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>11.</span>
+  //           <span>Date of Admission</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words">
+  //             {formatDateDDMMYYYY(
+  //               student.dateOfAdmission || student.admissionDate
+  //             )}
+  //           </span>
+  //         </div>
+
+  //         {/* 12. PROGRESS */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>12.</span>
+  //           <span>Progress</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words">
+  //             {display(student.progress, "Good")}
+  //           </span>
+  //         </div>
+
+  //         {/* 13. CONDUCT */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>13.</span>
+  //           <span>Conduct</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words">
+  //             {display(student.conduct, "Good")}
+  //           </span>
+  //         </div>
+
+  //         {/* 14. DATE OF LEAVING */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>14.</span>
+  //           <span>Date of Leaving this Institute</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words">
+  //             {formatDateDDMMYYYY(
+  //               student.dateOfLeaving ||
+  //               student.leavingDate ||
+  //               issueDate
+  //             )}
+  //           </span>
+  //         </div>
+
+  //         {/* 15. COURSE AND YEAR */}
+  //         <div className="space-y-1">
+  //           <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //             <span>15.</span>
+  //             <span>Course in which he/she admitted</span>
+  //             <span>:</span>
+  //             <span className="min-w-0 break-words">
+  //               {display(course)}
+  //             </span>
+  //           </div>
+
+  //           <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //             <span></span>
+  //             <span>Year</span>
+  //             <span>:</span>
+  //             <span>{display(yearOfStudy)}</span>
+  //           </div>
+  //         </div>
+
+  //         {/* 16. REASON OF LEAVING */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-start">
+  //           <span className="pt-0.5">16.</span>
+  //           <span className="pt-0.5">
+  //             Reason of Leaving this Institute
+  //           </span>
+  //           <span className="pt-0.5">:</span>
+  //           <div className="min-w-0 break-words">
+  //             {renderReasonOfLeaving()}
+  //           </div>
+  //         </div>
+
+  //         {/* 17. REMARK */}
+  //         <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+  //           <span>17.</span>
+  //           <span>Remark</span>
+  //           <span>:</span>
+  //           <span className="min-w-0 break-words">
+  //             {display(
+  //               student.remarks,
+
+  //             )}
+  //           </span>
+  //         </div>
+  //       </div>
+
+  //       {/* FOOTER AND SIGNATURES */}
+  //       <div className="mt-8 pt-3">
+  //         <div className="mb-3.5 border-t border-black" />
+
+  //         <div className="mb-6 text-left text-[12px] font-normal sm:text-[13.5px]">
+  //           Certified that the above information is in accordance with
+  //           the Polytechnic / Institute Register.
+  //         </div>
+
+  //         <div className="grid grid-cols-3 items-end pb-2 text-[12px] font-normal sm:text-[13.5px]">
+  //           <div className="space-y-1.5">
+  //             <div>
+  //               Date&nbsp;&nbsp;: {formatDateDDMMYYYY(issueDate)}
+  //             </div>
+  //             <div>Place&nbsp;: Ambad</div>
+  //           </div>
+
+  //           <div className="text-center">
+  //             <div className="h-16" />
+  //             <div>Clerk</div>
+  //             <div className="text-[11px] sm:text-[12px]">
+  //               (Student Section)
+  //             </div>
+  //           </div>
+
+  //           <div className="flex flex-col items-center text-center">
+  //             <div className="h-16" />
+  //             <div className="text-[13px] font-bold uppercase sm:text-[14px]">
+  //               PRINCIPAL
+  //             </div>
+  //             <div className="text-[10px] leading-tight sm:text-[12px]">
+  //               Government Polytechnic Ambad
+  //             </div>
+  //           </div>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   </div>
+  // );
+
+
   const renderPaper = (id) => (
-      <div
-        id={id}
-        className="lc-paper relative mx-auto w-full max-w-[840px] border-2 border-black bg-[#E2EDE2] p-2 text-black shadow-2xl"
-        style={{
-          fontFamily: "'Tinos', 'Times New Roman', Times, serif",
-        }}
-      >
-        <div className="flex h-full flex-col justify-between border border-black bg-[#E2EDE2] p-5 sm:p-8">
-          <div>
-            <div className="flex items-center justify-between border-b border-black pb-2.5">
-              <div className="flex flex-shrink-0 items-center justify-center pl-1">
-                {!imgError ? (
-                  <img
-                    src={dteLogoPng}
-                    alt="Maharashtra Government DTE emblem"
-                    className="h-16 w-16 flex-shrink-0 object-contain grayscale contrast-125 sm:h-20 sm:w-20"
-                    onError={() => setImgError(true)}
-                  />
-                ) : (
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-black text-center text-[9px] font-bold sm:h-20 sm:w-20">
-                    MAHARASHTRA
-                    <br />
-                    GOVERNMENT
-                  </div>
-                )}
-              </div>
+    <div
+      id={id}
+      className="lc-paper relative mx-auto w-full max-w-[840px] border-2 border-black bg-[#E2EDE2] p-2 text-black shadow-2xl"
+      style={{
+        fontFamily: "'Tinos', 'Times New Roman', Times, serif",
+      }}
+    >
+      <div className="relative isolate flex h-full flex-col justify-between border border-black bg-[#E2EDE2] p-5 sm:p-8">
 
-              <div className="flex-1 px-2 text-center">
-                <div className="text-[13.5px] font-normal leading-tight">
-                  Maharashtra Government
+        {/* CENTER WATERMARK - SAME DTE LOGO */}
+        <img
+          src={dteLogoPng}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-72 w-72 -translate-x-1/2 -translate-y-1/2 object-contain opacity-[0.08]"
+        />
+
+        {/* HEADER */}
+        <div className="relative z-10">
+          <div className="flex items-center justify-between border-b border-black pb-2.5">
+            <div className="flex flex-shrink-0 items-center justify-center pl-1">
+              {!imgError ? (
+                <img
+                  src={dteLogoPng}
+                  alt="Maharashtra Government DTE emblem"
+                  className="h-16 w-16 flex-shrink-0 object-contain grayscale contrast-125 sm:h-20 sm:w-20"
+                  onError={() => setImgError(true)}
+                />
+              ) : (
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-black text-center text-[9px] font-bold sm:h-20 sm:w-20">
+                  MAHARASHTRA
+                  <br />
+                  GOVERNMENT
                 </div>
-
-                <div className="mt-0.5 text-[12px] italic font-normal leading-tight">
-                  (Under Directorate of Technical Education, Mumbai M.S.)
-                </div>
-
-                <h1 className="my-1 text-[19px] font-bold uppercase leading-snug tracking-tight sm:text-[23px]">
-                  GOVERNMENT POLYTECHNIC, AMBAD
-                </h1>
-
-                <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
-                  Mhada Colony, Pachod Road, Ambad, Dist. Jalna - 431 204
-                </div>
-
-                <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
-                  Phone: 02483 275110
-                </div>
-
-                <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-3 text-[9.5px] font-normal leading-tight sm:text-[11px]">
-                  <span>Email: principal.gpambad@dtemaharashtra.gov.in</span>
-                  <span>Website: www.gpambad.ac.in</span>
-                </div>
-              </div>
-
-              <div
-                className="h-16 w-16 flex-shrink-0 opacity-0 sm:h-20 sm:w-20"
-                aria-hidden="true"
-              />
+              )}
             </div>
 
-            <div className="mb-2 mt-3 text-center">
-              <h2 className="inline-block text-[16px] font-bold uppercase tracking-normal sm:text-[17px]">
-                ** LEAVING CERTIFICATE ** (Original Copy)
-              </h2>
+            <div className="flex-1 px-2 text-center">
+              <div className="text-[13.5px] font-normal leading-tight">
+                Maharashtra Government
+              </div>
 
-              <p className="mx-auto mt-1 max-w-2xl px-2 text-[9px] font-normal leading-normal sm:px-4 sm:text-[10px]">
-                No change in any entry in the certificate shall be made
-                except by the issuing authority and any infringements of
-                this requirement are liable to involve the imposition of
-                penalty even that of rustication.
-              </p>
+              <div className="mt-0.5 text-[12px] italic font-normal leading-tight">
+                (Under Directorate of Technical Education, Mumbai M.S.)
+              </div>
+
+              <h1 className="my-1 text-[19px] font-bold uppercase leading-snug tracking-tight sm:text-[23px]">
+                GOVERNMENT POLYTECHNIC, AMBAD
+              </h1>
+
+              <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
+                Mhada Colony, Pachod Road, Ambad, Dist. Jalna - 431 204
+              </div>
+
+              <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
+                Phone: 02483 275110
+              </div>
+
+              <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-3 text-[9.5px] font-normal leading-tight sm:text-[11px]">
+                <span>Email: principal.gpambad@dtemaharashtra.gov.in</span>
+                <span>Website: www.gpambad.ac.in</span>
+              </div>
             </div>
 
-            <div className="mb-3 mt-2 text-[14px] font-normal">
-              TC NO. : <span className="text-[14.5px]">{display(tcNo)}</span>
+            <div
+              className="h-16 w-16 flex-shrink-0 opacity-0 sm:h-20 sm:w-20"
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* CERTIFICATE TITLE */}
+          <div className="mb-2 mt-3 text-center">
+            <h2 className="inline-block text-[16px] font-bold uppercase tracking-normal sm:text-[17px]">
+              ** LEAVING CERTIFICATE ** (Original Copy)
+            </h2>
+
+            <p className="mx-auto mt-1 max-w-2xl px-2 text-[9px] font-normal leading-normal sm:px-4 sm:text-[10px]">
+              No change in any entry in the certificate shall be made
+              except by the issuing authority and any infringements of
+              this requirement are liable to involve the imposition of
+              penalty even that of rustication.
+            </p>
+          </div>
+
+          {/* TC NUMBER */}
+          <div className="mb-3 mt-2 text-[14px] font-normal">
+            TC NO. : <span className="text-[14.5px]">{display(tcNo)}</span>
+          </div>
+        </div>
+
+        {/* STUDENT DETAILS */}
+        <div className="relative z-10 flex-1 space-y-3.5 py-1 text-[12px] font-normal leading-relaxed sm:space-y-4 sm:text-[13.5px]">
+
+          {/* 1. REGISTRATION + ENROLLMENT */}
+          <div className="grid grid-cols-[28px_112px_12px_minmax(0,1fr)_105px_12px_115px] items-baseline gap-x-1">
+            <span>1.</span>
+            <span className="whitespace-nowrap">Registration No.</span>
+            <span>:</span>
+            <span className="min-w-0 break-all uppercase">
+              {display(registrationNo)}
+            </span>
+            <span className="whitespace-nowrap">Enrollment No.</span>
+            <span>:</span>
+            <span className="min-w-0 break-all">
+              {display(enrollmentNo)}
+            </span>
+          </div>
+
+          {/* 2. AADHAAR NUMBER */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>2.</span>
+            <span>Aadhaar Number</span>
+            <span>:</span>
+            <span className="min-w-0 break-all">
+              {display(student.adharNumber)}
+            </span>
+          </div>
+
+          {/* 3. NAME OF INSTITUTE */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>3.</span>
+            <span>Name of Institute</span>
+            <span>:</span>
+            <span className="min-w-0 break-words uppercase">
+              {instituteName}
+            </span>
+          </div>
+
+          {/* 4. NAME OF CANDIDATE */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>4.</span>
+            <span>Name of Candidate</span>
+            <span>:</span>
+            <span className="min-w-0 break-words uppercase tracking-wide">
+              {display(candidateName)}
+            </span>
+          </div>
+
+          {/* 5. MOTHER'S NAME + MOTHER TONGUE */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)_112px_12px_100px] items-baseline">
+            <span>5.</span>
+            <span>Mother&apos;s Name</span>
+            <span>:</span>
+            <span className="min-w-0 break-words uppercase">
+              {display(student.motherName)}
+            </span>
+            <span className="whitespace-nowrap">Mother Tongue</span>
+            <span>:</span>
+            <span className="min-w-0 break-words uppercase">
+              {display(student.motherTongue, "MARATHI")}
+            </span>
+          </div>
+
+          {/* 6. RACE AND CASTE + RELIGION */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)_112px_12px_100px] items-baseline">
+            <span>6.</span>
+            <span>Race and Caste</span>
+            <span>:</span>
+            <span className="min-w-0 break-words uppercase">
+              {display(raceAndCaste, "")}
+              {subCaste ? ` (${subCaste})` : ""}
+              {!raceAndCaste && !subCaste ? "—" : ""}
+            </span>
+            <span>Religion</span>
+            <span>:</span>
+            <span className="min-w-0 break-words uppercase">
+              {display(student.religion, "HINDU")}
+            </span>
+          </div>
+
+          {/* 7. PLACE OF BIRTH */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>7.</span>
+            <span>Place of Birth</span>
+            <span>:</span>
+            <span className="min-w-0 break-words uppercase">
+              {display(student.placeOfBirth)}
+            </span>
+          </div>
+
+          {/* 8. DATE OF BIRTH + NATIONALITY */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)_112px_12px_100px] items-baseline">
+            <span>8.</span>
+            <span>Date of Birth</span>
+            <span>:</span>
+            <span className="min-w-0 break-words">
+              {formatDateDDMMYYYY(student.dateOfBirth || student.dob)}
+            </span>
+            <span>Nationality</span>
+            <span>:</span>
+            <span className="min-w-0 break-words">
+              {display(student.nationality, "Indian")}
+            </span>
+          </div>
+
+          {/* 9. DATE OF BIRTH IN WORDS */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>9.</span>
+            <span>Date of Birth in words</span>
+            <span>:</span>
+            <span className="min-w-0 break-words">
+              {display(student.dobInWords)}
+            </span>
+          </div>
+
+          {/* 10. LAST SCHOOL ATTENDED */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>10.</span>
+            <span>Last School Attended</span>
+            <span>:</span>
+            <span className="min-w-0 break-words">
+              {display(
+                student.lastInstituteAttended || student.lastInstitute
+              )}
+            </span>
+          </div>
+
+          {/* 11. DATE OF ADMISSION */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>11.</span>
+            <span>Date of Admission</span>
+            <span>:</span>
+            <span className="min-w-0 break-words">
+              {formatDateDDMMYYYY(
+                student.dateOfAdmission || student.admissionDate
+              )}
+            </span>
+          </div>
+
+          {/* 12. PROGRESS */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>12.</span>
+            <span>Progress</span>
+            <span>:</span>
+            <span className="min-w-0 break-words">
+              {display(student.progress, "Good")}
+            </span>
+          </div>
+
+          {/* 13. CONDUCT */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>13.</span>
+            <span>Conduct</span>
+            <span>:</span>
+            <span className="min-w-0 break-words">
+              {display(student.conduct, "Good")}
+            </span>
+          </div>
+
+          {/* 14. DATE OF LEAVING */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>14.</span>
+            <span>Date of Leaving this Institute</span>
+            <span>:</span>
+            <span className="min-w-0 break-words">
+              {formatDateDDMMYYYY(
+                student.dateOfLeaving ||
+                student.leavingDate ||
+                issueDate
+              )}
+            </span>
+          </div>
+
+          {/* 15. COURSE AND YEAR */}
+          <div className="space-y-1">
+            <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+              <span>15.</span>
+              <span>Course in which he/she admitted</span>
+              <span>:</span>
+              <span className="min-w-0 break-words">
+                {display(course)}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+              <span></span>
+              <span>Year</span>
+              <span>:</span>
+              <span>{display(yearOfStudy)}</span>
             </div>
           </div>
 
-          <div className="flex-1 space-y-3.5 py-1 text-[12px] font-normal leading-relaxed sm:space-y-4 sm:text-[13.5px]">
-            <div className="flex flex-wrap items-baseline justify-between gap-y-1">
-              <div className="flex min-w-0 items-baseline">
-                <span className="w-7 flex-shrink-0">1.</span>
-                <span>Registration No. :</span>
-                <span className="ml-2 break-words uppercase">
-                  {display(registrationNo)}
-                </span>
-              </div>
-
-              <div className="mr-1 flex items-baseline sm:mr-8">
-                <span>Enrollment No. :</span>
-                <span className="ml-2 break-all">
-                  {display(enrollmentNo)}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">2.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">
-                Name of Institute
-              </span>
-              <span className="mr-3">:</span>
-              <span className="break-words uppercase">{instituteName}</span>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">3.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">
-                Name of Candidate
-              </span>
-              <span className="mr-3">:</span>
-              <span className="break-words uppercase tracking-wide">
-                {display(candidateName)}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-baseline justify-between gap-y-1">
-              <div className="flex min-w-0 items-baseline">
-                <span className="w-7 flex-shrink-0">4.</span>
-                <span className="w-44 flex-shrink-0 sm:w-64">
-                  Mother&apos;s Name
-                </span>
-                <span className="mr-3">:</span>
-                <span className="break-words uppercase">
-                  {display(student.motherName)}
-                </span>
-              </div>
-
-              <div className="flex items-baseline sm:w-80">
-                <span className="w-28 flex-shrink-0">Mother Tongue</span>
-                <span className="mr-3">:</span>
-                <span className="uppercase">
-                  {display(student.motherTongue, "MARATHI")}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-baseline justify-between gap-y-1">
-              <div className="flex min-w-0 items-baseline">
-                <span className="w-7 flex-shrink-0">5.</span>
-                <span className="w-44 flex-shrink-0 sm:w-64">
-                  Race and Caste
-                </span>
-                <span className="mr-3">:</span>
-                <span className="break-words uppercase">
-                  {display(raceAndCaste, "")}
-                  {subCaste ? ` (${subCaste})` : ""}
-                  {!raceAndCaste && !subCaste ? "—" : ""}
-                </span>
-              </div>
-
-              <div className="flex items-baseline sm:w-80">
-                <span className="w-28 flex-shrink-0">Religion</span>
-                <span className="mr-3">:</span>
-                <span className="uppercase">
-                  {display(student.religion, "HINDU")}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">6.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">
-                Place of Birth
-              </span>
-              <span className="mr-3">:</span>
-              <span className="break-words uppercase">
-                {display(student.placeOfBirth)}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-baseline justify-between gap-y-1">
-              <div className="flex items-baseline">
-                <span className="w-7 flex-shrink-0">7.</span>
-                <span className="w-44 flex-shrink-0 sm:w-64">
-                  Date of Birth
-                </span>
-                <span className="mr-3">:</span>
-                <span>
-                  {formatDateDDMMYYYY(student.dateOfBirth || student.dob)}
-                </span>
-              </div>
-
-              <div className="flex items-baseline sm:w-80">
-                <span className="w-28 flex-shrink-0">Nationality</span>
-                <span className="mr-3">:</span>
-                <span>{display(student.nationality, "Indian")}</span>
-              </div>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">8.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">
-                Date of Birth in words
-              </span>
-              <span className="mr-3">:</span>
-              <span className="break-words">
-                {display(student.dobInWords)}
-              </span>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">9.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">
-                Last School Attended
-              </span>
-              <span className="mr-3">:</span>
-              <span className="break-words">
-                {display(
-                  student.lastInstituteAttended || student.lastInstitute
-                )}
-              </span>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">10.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">
-                Date of Admission
-              </span>
-              <span className="mr-3">:</span>
-              <span>
-                {formatDateDDMMYYYY(
-                  student.dateOfAdmission || student.admissionDate
-                )}
-              </span>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">11.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">Progress</span>
-              <span className="mr-3">:</span>
-              <span>{display(student.progress, "Good")}</span>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">12.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">Conduct</span>
-              <span className="mr-3">:</span>
-              <span>{display(student.conduct, "Good")}</span>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">13.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">
-                Date of Leaving this Institute
-              </span>
-              <span className="mr-3">:</span>
-              <span>
-                {formatDateDDMMYYYY(
-                  student.dateOfLeaving ||
-                  student.leavingDate ||
-                  issueDate
-                )}
-              </span>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex items-baseline">
-                <span className="w-7 flex-shrink-0">14.</span>
-                <span className="w-44 flex-shrink-0 sm:w-64">
-                  Course in which he/she admitted
-                </span>
-                <span className="mr-3">:</span>
-                <span className="break-words">{display(course)}</span>
-              </div>
-
-              <div className="flex items-baseline pl-16 sm:pl-72">
-                <span className="w-16 flex-shrink-0">Year</span>
-                <span className="mr-3">:</span>
-                <span>{display(yearOfStudy)}</span>
-              </div>
-            </div>
-
-            <div className="flex items-start">
-              <span className="w-7 flex-shrink-0 pt-0.5">15.</span>
-              <span className="w-44 flex-shrink-0 pt-0.5 sm:w-64">
-                Reason of Leaving this Institute :
-              </span>
-              <div className="min-w-0 flex-1">
-                {renderReasonOfLeaving()}
-              </div>
-            </div>
-
-            <div className="flex items-baseline">
-              <span className="w-7 flex-shrink-0">16.</span>
-              <span className="w-44 flex-shrink-0 sm:w-64">Remark</span>
-              <span className="mr-3">:</span>
-              <span className="break-words">
-                {display(
-                  student.remarks,
-                  "Certified that student record is complete and fees cleared."
-                )}
-              </span>
+          {/* 16. REASON OF LEAVING */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-start">
+            <span className="pt-0.5">16.</span>
+            <span className="pt-0.5">
+              Reason of Leaving this Institute
+            </span>
+            <span className="pt-0.5">:</span>
+            <div className="min-w-0 break-words">
+              {renderReasonOfLeaving()}
             </div>
           </div>
 
-          <div className="mt-8 pt-3">
-            <div className="mb-3.5 border-t border-black" />
+          {/* 17. REMARK */}
+          <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)] items-baseline">
+            <span>17.</span>
+            <span>Remark</span>
+            <span>:</span>
+            <span className="min-w-0 break-words">
+              {display(student.remarks)}
+            </span>
+          </div>
+        </div>
 
-            <div className="mb-6 text-left text-[12px] font-normal sm:text-[13.5px]">
-              Certified that the above information is in accordance with
-              the Polytechnic / Institute Register.
+        {/* FOOTER AND SIGNATURES */}
+        <div className="relative z-10 mt-0 pt-0 pb-3">
+          <div className="mb-3.5 border-t border-black" />
+
+          <div className="mb-6 text-left text-[12px] font-normal sm:text-[13.5px]">
+            Certified that the above information is in accordance with
+            the Polytechnic / Institute Register.
+          </div>
+
+          <div className="grid grid-cols-3 items-end pb-1 text-[12px] font-normal sm:text-[13.5px]">
+            <div className="space-y-1.5">
+              <div>
+                Date&nbsp;&nbsp;: {formatDateDDMMYYYY(issueDate)}
+              </div>
+              <div>Place&nbsp;: Ambad</div>
             </div>
 
-            <div className="grid grid-cols-3 items-end pb-2 text-[12px] font-normal sm:text-[13.5px]">
-              <div className="space-y-1.5">
-                <div>
-                  Date&nbsp;&nbsp;: {formatDateDDMMYYYY(issueDate)}
-                </div>
-                <div>Place&nbsp;: Ambad</div>
+            <div className="text-center">
+              <div className="h-16" />
+              <div>Clerk</div>
+              <div className="text-[11px] sm:text-[12px]">
+                (Student Section)
               </div>
+            </div>
 
-              <div className="text-center">
-                <div className="h-16" />
-                <div>Clerk</div>
-                <div className="text-[11px] sm:text-[12px]">
-                  (Student Section)
-                </div>
+            <div className="flex flex-col items-center text-center">
+              <div className="h-16" />
+              <div className="text-[13px] font-bold uppercase sm:text-[14px]">
+                PRINCIPAL
               </div>
-
-              <div className="flex flex-col items-center text-center">
-                <div className="h-16" />
-                <div className="text-[13px] font-bold uppercase sm:text-[14px]">
-                  PRINCIPAL
-                </div>
-                <div className="text-[10px] leading-tight sm:text-[12px]">
-                  Government Polytechnic Ambad
-                </div>
+              <div className="text-[10px] leading-tight sm:text-[12px]">
+                Government Polytechnic Ambad
               </div>
             </div>
           </div>
         </div>
       </div>
+    </div>
   );
+
+
 
   return (
     <div className="min-h-screen bg-slate-100 p-3 text-black sm:p-6">
@@ -2914,20 +3610,24 @@ function TransferCertificate({ data = {}, certificate = {} }) {
             box-sizing: border-box !important;
           }
 
-          #lc-print-copy > div > div:nth-child(2),
-          #lc-print-copy > div > div:nth-child(2) * {
-            font-size: 12px !important;
-            line-height: 1.3 !important;
-          }
+          /* STUDENT DETAILS - Correct position after watermark */
+#lc-print-copy > div > div:nth-child(3),
+#lc-print-copy > div > div:nth-child(3) * {
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+}
 
-          #lc-print-copy > div > div:nth-child(2) > * + * {
-            margin-top: 2.2mm !important;
-          }
+/* Student rows spacing */
+#lc-print-copy > div > div:nth-child(3) > * + * {
+  margin-top: 1.5mm !important;
+}
 
-          #lc-print-copy > div > div:last-child {
-            margin-top: 3mm !important;
-            padding-top: 0 !important;
-          }
+/* FOOTER */
+#lc-print-copy > div > div:last-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
         }
       `}</style>
 
@@ -3333,18 +4033,16 @@ export default function GenerateTC() {
                   type="button"
                   onClick={() => changeSearchType("enrollment")}
                   aria-pressed={searchType === "enrollment"}
-                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${
-                    searchType === "enrollment"
-                      ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
-                      : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
-                  }`}
+                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${searchType === "enrollment"
+                    ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
+                    : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
+                    }`}
                 >
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
-                      searchType === "enrollment"
-                        ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
-                        : "bg-blue-600"
-                    }`}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${searchType === "enrollment"
+                      ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
+                      : "bg-blue-600"
+                      }`}
                   >
                     <Hash size={21} />
                   </div>
@@ -3369,18 +4067,16 @@ export default function GenerateTC() {
                   type="button"
                   onClick={() => changeSearchType("name")}
                   aria-pressed={searchType === "name"}
-                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${
-                    searchType === "name"
-                      ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
-                      : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
-                  }`}
+                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${searchType === "name"
+                    ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
+                    : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
+                    }`}
                 >
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
-                      searchType === "name"
-                        ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
-                        : "bg-blue-600"
-                    }`}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${searchType === "name"
+                      ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
+                      : "bg-blue-600"
+                      }`}
                   >
                     <UserRound size={21} />
                   </div>
@@ -3525,15 +4221,14 @@ export default function GenerateTC() {
                 {message && (
                   <div
                     role="status"
-                    className={`mt-4 rounded-xl border p-4 text-sm leading-6 ${
-                      messageType === "error"
-                        ? "border-red-400/30 bg-red-400/10 text-red-100"
-                        : messageType === "success"
+                    className={`mt-4 rounded-xl border p-4 text-sm leading-6 ${messageType === "error"
+                      ? "border-red-400/30 bg-red-400/10 text-red-100"
+                      : messageType === "success"
                         ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
                         : messageType === "warning"
-                        ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
-                        : "border-cyan-400/30 bg-cyan-400/10 text-cyan-100"
-                    }`}
+                          ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
+                          : "border-cyan-400/30 bg-cyan-400/10 text-cyan-100"
+                      }`}
                   >
                     {message}
                   </div>

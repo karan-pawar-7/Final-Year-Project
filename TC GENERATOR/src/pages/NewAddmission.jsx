@@ -66,6 +66,88 @@ const initialForm = {
   email: "",
 };
 
+
+function convertDateToWords(dateString) {
+  if (!dateString) return "";
+
+  const [year, month, day] = dateString.split("-").map(Number);
+
+  if (!year || !month || !day) return "";
+
+  const cardinal = [
+    "Zero", "One", "Two", "Three", "Four", "Five",
+    "Six", "Seven", "Eight", "Nine", "Ten",
+    "Eleven", "Twelve", "Thirteen", "Fourteen",
+    "Fifteen", "Sixteen", "Seventeen", "Eighteen",
+    "Nineteen",
+  ];
+
+  const tens = [
+    "", "", "Twenty", "Thirty", "Forty",
+    "Fifty", "Sixty", "Seventy", "Eighty", "Ninety",
+  ];
+
+  const ordinalSmall = [
+    "Zeroth", "First", "Second", "Third", "Fourth",
+    "Fifth", "Sixth", "Seventh", "Eighth", "Ninth",
+    "Tenth", "Eleventh", "Twelfth", "Thirteenth",
+    "Fourteenth", "Fifteenth", "Sixteenth",
+    "Seventeenth", "Eighteenth", "Nineteenth",
+  ];
+
+  const ordinalTens = {
+    2: "Twentieth",
+    3: "Thirtieth",
+  };
+
+  const numberToWords = (num) => {
+    if (num < 20) return cardinal[num];
+
+    if (num < 100) {
+      return tens[Math.floor(num / 10)] +
+        (num % 10 ? " " + cardinal[num % 10] : "");
+    }
+
+    if (num < 1000) {
+      return cardinal[Math.floor(num / 100)] +
+        " Hundred" +
+        (num % 100 ? " " + numberToWords(num % 100) : "");
+    }
+
+    if (num < 1000000) {
+      return numberToWords(Math.floor(num / 1000)) +
+        " Thousand" +
+        (num % 1000 ? " " + numberToWords(num % 1000) : "");
+    }
+
+    return String(num);
+  };
+
+  const dayToWords = (num) => {
+    if (num < 20) return ordinalSmall[num];
+
+    if (num % 10 === 0 && ordinalTens[num / 10]) {
+      return ordinalTens[num / 10];
+    }
+
+    return tens[Math.floor(num / 10)] +
+      (num % 10 ? " " + ordinalSmall[num % 10] : "");
+  };
+
+  const months = [
+    "January", "February", "March", "April",
+    "May", "June", "July", "August",
+    "September", "October", "November", "December",
+  ];
+
+  const monthName = months[month - 1];
+
+  if (!monthName || day < 1 || day > 31) return "";
+
+  return `${dayToWords(day)} ${monthName} ${numberToWords(year)}`;
+}
+
+
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
@@ -169,16 +251,22 @@ export default function NewAdmission() {
   const [messageType, setMessageType] = useState("success");
   const [isSaving, setIsSaving] = useState(false);
 
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
     setForm((current) => ({
       ...current,
       [name]: value,
+
+      ...(name === "dob"
+        ? { dobWords: convertDateToWords(value) }
+        : {}),
     }));
 
     setMessage("");
   };
+
 
   const handleReset = () => {
     setForm({ ...initialForm });
@@ -274,7 +362,7 @@ export default function NewAdmission() {
       setMessageType("error");
       setMessage(
         error.message ||
-          "Could not connect to backend. Check your server."
+        "Could not connect to backend. Check your server."
       );
     } finally {
       setIsSaving(false);
@@ -301,7 +389,7 @@ export default function NewAdmission() {
       <div className="relative z-10">
         {/* College Header */}
         {/* Navbar - Same Layout as Generate TC */}
-<Navbar />
+        <Navbar />
         {/* Main Content */}
         <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-10">
           <Link
@@ -752,11 +840,10 @@ export default function NewAdmission() {
               {message && (
                 <p
                   role="status"
-                  className={`rounded-xl border p-4 text-sm leading-6 ${
-                    messageType === "success"
+                  className={`rounded-xl border p-4 text-sm leading-6 ${messageType === "success"
                       ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
                       : "border-red-400/30 bg-red-400/10 text-red-100"
-                  }`}
+                    }`}
                 >
                   {message}
                 </p>
