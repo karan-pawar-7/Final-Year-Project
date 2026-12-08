@@ -138,6 +138,7 @@ export default function YearWiseStudents() {
     "Electrical Engineering",
     "Mechanical Engineering",
     "Civil Engineering",
+    "Artificial Intelligence and Machine Learning"
   ];
 
   // Filter Students

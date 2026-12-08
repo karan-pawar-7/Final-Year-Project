@@ -28,6 +28,8 @@ router.get("/:enrollmentNo", getStudentByEnrollment);
 
 router.put("/:enrollmentNo", updateStudent);
 
+router.patch("/:enrollmentNo", updateStudent);
+
 router.post("/:enrollmentNo/generate-tc", generateTC);
 
 router.post("/:enrollmentNo/tc-requests", requestDuplicateTC);

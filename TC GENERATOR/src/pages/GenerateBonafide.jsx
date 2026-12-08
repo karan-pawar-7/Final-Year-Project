@@ -884,6 +884,12 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import BonafideCertificate from "../components/BonafideCertificate";
+import {
+  X,
+  CheckCircle,
+  LoaderCircle,
+  AlertCircle,
+} from "lucide-react";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
@@ -914,7 +920,7 @@ function formatDate(value) {
   ].join("/");
 }
 
-// Get Aadhaar Number from student database
+// Aadhaar aliases support
 function getAadhaarNumber(student) {
   return (
     student?.aadhaarNumber ||
@@ -925,15 +931,100 @@ function getAadhaarNumber(student) {
   );
 }
 
+// Bonafide required fields
+const bonafideFields = [
+  { label: "Student Name", key: "fullName", type: "text" },
+  { label: "Mother Name", key: "motherName", type: "text" },
+  { label: "Roll Number", key: "rollNumber", type: "text" },
+  { label: "Aadhaar Number", key: "aadhaarNo", type: "aadhaar" },
+  { label: "Course", key: "course", type: "text" },
+  { label: "Branch", key: "branch", type: "text" },
+  { label: "Academic Year", key: "academicYear", type: "text" },
+  {
+    label: "Registration Number",
+    key: "registrationNumber",
+    type: "text",
+  },
+  { label: "Date of Birth", key: "dateOfBirth", type: "date" },
+  { label: "Place of Birth", key: "placeOfBirth", type: "text" },
+  { label: "Nationality", key: "nationality", type: "text" },
+  { label: "Category", key: "category", type: "text" },
+  { label: "Caste", key: "raceAndCaste", type: "text" },
+  { label: "Sub Caste", key: "subCaste", type: "text" },
+  { label: "Religion", key: "religion", type: "text" },
+  { label: "Address", key: "address", type: "text" },
+  { label: "Mobile Number", key: "mobileNo", type: "text" },
+];
+
+const inputClass =
+  "w-full rounded-xl border border-white/15 bg-[#142b49] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20";
+
+function getMissingFields(student) {
+  return bonafideFields.filter((field) => {
+    let value = student?.[field.key];
+
+    if (field.key === "aadhaarNo") {
+      value = getAadhaarNumber(student);
+    }
+
+    return (
+      value === undefined ||
+      value === null ||
+      String(value).trim() === ""
+    );
+  });
+}
+
 export default function GenerateBonafide() {
   const [enrollmentNo, setEnrollmentNo] = useState("");
   const [student, setStudent] = useState(null);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
   const [generated, setGenerated] = useState(false);
   const [serialNo, setSerialNo] = useState(null);
 
+  // Missing details popup states
+  const [showMissingBonafideForm, setShowMissingBonafideForm] =
+    useState(false);
+
+  const [missingBonafideFields, setMissingBonafideFields] =
+    useState([]);
+
+  const [bonafideFormData, setBonafideFormData] = useState({});
+
+  const [isSavingBonafideDetails, setIsSavingBonafideDetails] =
+    useState(false);
+
+  const [inputError, setInputError] = useState("");
+
+  const display = (value) => {
+    return value && String(value).trim() ? value : "-";
+  };
+
+  // Prepare missing field form
+  function prepareMissingDetails(studentData) {
+    const missing = getMissingFields(studentData);
+
+    setMissingBonafideFields(missing);
+
+    const initialData = {};
+
+    missing.forEach((field) => {
+      initialData[field.key] =
+        field.key === "aadhaarNo"
+          ? getAadhaarNumber(studentData)
+          : studentData[field.key] || "";
+    });
+
+    setBonafideFormData(initialData);
+
+    return missing;
+  }
+
+  // Search Student
   async function searchStudent(event) {
     event.preventDefault();
 
@@ -951,6 +1042,9 @@ export default function GenerateBonafide() {
     setError("");
     setMessage("");
     setSerialNo(null);
+
+    setShowMissingBonafideForm(false);
+    setInputError("");
 
     try {
       const response = await fetch(
@@ -973,12 +1067,24 @@ export default function GenerateBonafide() {
         );
       }
 
-      setStudent({
+      const studentData = {
         ...data,
+        aadhaarNo: getAadhaarNumber(data),
         aadhaarNumber: getAadhaarNumber(data),
-      });
+      };
 
-      setMessage("Student information fetched successfully.");
+      setStudent(studentData);
+
+      const missing = prepareMissingDetails(studentData);
+
+      if (missing.length > 0) {
+        setShowMissingBonafideForm(true);
+        setMessage(
+          `${missing.length} required field(s) are missing. Please complete the student details.`
+        );
+      } else {
+        setMessage("Student information fetched successfully.");
+      }
     } catch (err) {
       setError(
         err.message === "Failed to fetch"
@@ -991,8 +1097,20 @@ export default function GenerateBonafide() {
   }
 
   // Generate Bonafide Certificate
-  async function generateCertificate() {
-    if (!student) return;
+  async function generateCertificate(studentData = student) {
+    if (!studentData) return;
+
+    const missing = getMissingFields(studentData);
+
+    // Do not generate if required fields are missing
+    if (missing.length > 0) {
+      prepareMissingDetails(studentData);
+      setShowMissingBonafideForm(true);
+      setGenerated(false);
+      setError("");
+      setMessage("Please complete all required student details first.");
+      return;
+    }
 
     try {
       setError("");
@@ -1006,7 +1124,7 @@ export default function GenerateBonafide() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            enrollmentNo: student.enrollmentNo,
+            enrollmentNo: studentData.enrollmentNo,
           }),
         }
       );
@@ -1037,7 +1155,116 @@ export default function GenerateBonafide() {
           ? "Backend connection failed. Check the backend server and API URL."
           : err.message || "Unable to generate certificate."
       );
+
       setMessage("");
+    }
+  }
+
+  // Save Missing Student Details
+  async function handleSaveMissingBonafideDetails() {
+    if (!student) return;
+
+    setInputError("");
+
+    // Validate all missing fields
+    for (const field of missingBonafideFields) {
+      const value = bonafideFormData[field.key];
+
+      if (!value || !String(value).trim()) {
+        setInputError(`Please enter ${field.label}.`);
+        return;
+      }
+
+      if (
+        field.key === "aadhaarNo" &&
+        !/^[0-9]{12}$/.test(String(value).trim())
+      ) {
+        setInputError("Aadhaar Number must contain exactly 12 digits.");
+        return;
+      }
+    }
+
+    try {
+      setIsSavingBonafideDetails(true);
+      setError("");
+      setMessage("Saving student details...");
+
+      const updateData = {};
+
+      missingBonafideFields.forEach((field) => {
+        updateData[field.key] =
+          String(bonafideFormData[field.key]).trim();
+      });
+
+      const response = await fetch(
+        `${API_URL}/${encodeURIComponent(student.enrollmentNo)}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updateData),
+        }
+      );
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || result.success === false) {
+        throw new Error(
+          result.message || "Unable to save student details."
+        );
+      }
+
+      const savedData =
+        result.data || result.student || result.updatedStudent || {};
+
+      const updatedStudent = {
+        ...student,
+        ...savedData,
+        ...updateData,
+        aadhaarNo:
+          updateData.aadhaarNo ||
+          getAadhaarNumber(savedData) ||
+          getAadhaarNumber(student),
+        aadhaarNumber:
+          updateData.aadhaarNo ||
+          getAadhaarNumber(savedData) ||
+          getAadhaarNumber(student),
+      };
+
+      setStudent(updatedStudent);
+
+      // Verify again after saving
+      const remainingFields = getMissingFields(updatedStudent);
+
+      if (remainingFields.length > 0) {
+        prepareMissingDetails(updatedStudent);
+        setMissingBonafideFields(remainingFields);
+        setShowMissingBonafideForm(true);
+
+        setMessage("");
+        setError(
+          "Some required details are still missing. Please complete them."
+        );
+
+        return;
+      }
+
+      setShowMissingBonafideForm(false);
+      setMessage("Student details saved successfully.");
+
+      // Generate certificate only after successful save
+      await generateCertificate(updatedStudent);
+    } catch (err) {
+      setError(
+        err.message === "Failed to fetch"
+          ? "Backend connection failed. Check the backend server and API URL."
+          : err.message || "Unable to save student details."
+      );
+
+      setMessage("");
+    } finally {
+      setIsSavingBonafideDetails(false);
     }
   }
 
@@ -1127,17 +1354,25 @@ export default function GenerateBonafide() {
                 </h2>
 
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-
                   {[
                     ["Name", student.fullName],
+                    ["Mother Name", student.motherName],
                     ["Enrollment Number", student.enrollmentNo],
                     ["Roll Number", student.rollNumber],
-                    ["Aadhaar Number", student.aadhaarNumber],
+                    ["Aadhaar Number", getAadhaarNumber(student)],
                     ["Course", student.course],
                     ["Branch", student.branch],
                     ["Academic Year", student.academicYear],
                     ["Registration Number", student.registrationNumber],
                     ["Date of Birth", formatDate(student.dateOfBirth)],
+                    ["Place of Birth", student.placeOfBirth],
+                    ["Nationality", student.nationality],
+                    ["Category", student.category],
+                    ["Caste", student.raceAndCaste],
+                    ["Sub Caste", student.subCaste],
+                    ["Religion", student.religion],
+                    ["Address", student.address],
+                    ["Mobile Number", student.mobileNo],
                   ].map(([label, value]) => (
                     <p
                       key={label}
@@ -1149,13 +1384,12 @@ export default function GenerateBonafide() {
                       {value || "—"}
                     </p>
                   ))}
-
                 </div>
 
                 <button
                   type="button"
-                  onClick={generateCertificate}
-                  disabled={generated}
+                  onClick={() => generateCertificate(student)}
+                  disabled={generated || showMissingBonafideForm}
                   className="mt-5 rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
                 >
                   Generate Bonafide Certificate
@@ -1201,6 +1435,157 @@ export default function GenerateBonafide() {
           </section>
         )}
       </main>
+
+      {/* MISSING BONAFIDE DETAILS POPUP */}
+      {showMissingBonafideForm && student && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="missing-bonafide-title"
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-cyan-400/30 bg-[#0c1b32] shadow-2xl">
+
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#102744] p-5">
+              <div>
+                <h2
+                  id="missing-bonafide-title"
+                  className="text-xl font-extrabold text-white"
+                >
+                  Complete Missing Bonafide Details
+                </h2>
+
+                <p className="mt-1 text-sm text-slate-300">
+                  Please fill in the missing student information before generating the certificate.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowMissingBonafideForm(false)}
+                disabled={isSavingBonafideDetails}
+                className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"
+                aria-label="Close missing details popup"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                handleSaveMissingBonafideDetails();
+              }}
+              className="space-y-5 p-5"
+            >
+              <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-3">
+                <p className="text-sm text-cyan-100">
+                  Enrollment Number: {student.enrollmentNo}
+                </p>
+
+                <p className="mt-1 text-sm text-cyan-100">
+                  Student Name: {display(student.fullName)}
+                </p>
+              </div>
+
+              <div className="flex items-start gap-2 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">
+                <AlertCircle
+                  size={18}
+                  className="mt-0.5 shrink-0 text-amber-300"
+                />
+
+                <p className="text-sm text-amber-100">
+                  {missingBonafideFields.length} field(s) are missing. Complete these details to continue.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {missingBonafideFields.map((field) => (
+                  <div key={field.key}>
+                    <label
+                      htmlFor={`bonafide-missing-${field.key}`}
+                      className="mb-2 block text-sm font-semibold text-slate-200"
+                    >
+                      {field.label}
+                      <span className="ml-1 text-red-400">*</span>
+                    </label>
+
+                    <input
+                      id={`bonafide-missing-${field.key}`}
+                      type={
+                        field.type === "date"
+                          ? "date"
+                          : "text"
+                      }
+                      value={bonafideFormData[field.key] ?? ""}
+                      onChange={(event) =>
+                        setBonafideFormData((previous) => ({
+                          ...previous,
+                          [field.key]: event.target.value,
+                        }))
+                      }
+                      required
+                      maxLength={
+                        field.key === "aadhaarNo" ? 12 : undefined
+                      }
+                      inputMode={
+                        field.key === "aadhaarNo" ? "numeric" : undefined
+                      }
+                      pattern={
+                        field.key === "aadhaarNo"
+                          ? "[0-9]{12}"
+                          : undefined
+                      }
+                      className={inputClass}
+                      placeholder={
+                        field.key === "aadhaarNo"
+                          ? "Enter 12-digit Aadhaar Number"
+                          : `Enter ${field.label}`
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {inputError && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-300"
+                >
+                  {inputError}
+                </p>
+              )}
+
+              <div className="flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowMissingBonafideForm(false)}
+                  disabled={isSavingBonafideDetails}
+                  className="rounded-xl border border-white/20 px-5 py-3 text-sm font-bold text-slate-300 hover:bg-white/10 disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={isSavingBonafideDetails}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
+                >
+                  {isSavingBonafideDetails ? (
+                    <LoaderCircle size={18} className="animate-spin" />
+                  ) : (
+                    <CheckCircle size={18} />
+                  )}
+
+                  {isSavingBonafideDetails
+                    ? "Saving Details..."
+                    : "Save & Continue"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

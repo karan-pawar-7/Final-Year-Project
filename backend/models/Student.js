@@ -116,9 +116,9 @@ const studentSchema = new mongoose.Schema(
       trim: true,
     },
     
-    reasonOfLeaving: {
+   reasonOfLeaving: {
   type: String,
-  enum: ["Passed", "Failed", "Clarify"],
+  enum: ["", "Passed", "Failed", "Clarify"],
   default: "",
   trim: true,
 },

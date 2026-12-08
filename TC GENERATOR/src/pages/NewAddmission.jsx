@@ -27,6 +27,7 @@ const initialForm = {
   recordNumber: "",
   pageNumber: "",
   enrollmentNumber: "",
+  aadhaarNumber: "",
   instituteName: "Government Polytechnic, Ambad",
 
   registrationNumber: "",
@@ -66,7 +67,6 @@ const initialForm = {
   email: "",
 };
 
-
 function convertDateToWords(dateString) {
   if (!dateString) return "";
 
@@ -104,20 +104,26 @@ function convertDateToWords(dateString) {
     if (num < 20) return cardinal[num];
 
     if (num < 100) {
-      return tens[Math.floor(num / 10)] +
-        (num % 10 ? " " + cardinal[num % 10] : "");
+      return (
+        tens[Math.floor(num / 10)] +
+        (num % 10 ? " " + cardinal[num % 10] : "")
+      );
     }
 
     if (num < 1000) {
-      return cardinal[Math.floor(num / 100)] +
+      return (
+        cardinal[Math.floor(num / 100)] +
         " Hundred" +
-        (num % 100 ? " " + numberToWords(num % 100) : "");
+        (num % 100 ? " " + numberToWords(num % 100) : "")
+      );
     }
 
     if (num < 1000000) {
-      return numberToWords(Math.floor(num / 1000)) +
+      return (
+        numberToWords(Math.floor(num / 1000)) +
         " Thousand" +
-        (num % 1000 ? " " + numberToWords(num % 1000) : "");
+        (num % 1000 ? " " + numberToWords(num % 1000) : "")
+      );
     }
 
     return String(num);
@@ -130,8 +136,10 @@ function convertDateToWords(dateString) {
       return ordinalTens[num / 10];
     }
 
-    return tens[Math.floor(num / 10)] +
-      (num % 10 ? " " + ordinalSmall[num % 10] : "");
+    return (
+      tens[Math.floor(num / 10)] +
+      (num % 10 ? " " + ordinalSmall[num % 10] : "")
+    );
   };
 
   const months = [
@@ -146,7 +154,6 @@ function convertDateToWords(dateString) {
 
   return `${dayToWords(day)} ${monthName} ${numberToWords(year)}`;
 }
-
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
@@ -187,7 +194,7 @@ function Field({
           id={name}
           name={name}
           type={type}
-          value={value}
+          value={value ?? ""}
           onChange={onChange}
           placeholder={placeholder}
           required={required}
@@ -217,7 +224,7 @@ function SelectField({
       <select
         id={name}
         name={name}
-        value={value}
+        value={value ?? ""}
         onChange={onChange}
         className={inputClass}
       >
@@ -246,11 +253,10 @@ function SectionHeading({ children, icon: Icon }) {
 }
 
 export default function NewAdmission() {
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState({ ...initialForm });
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("success");
   const [isSaving, setIsSaving] = useState(false);
-
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -267,10 +273,10 @@ export default function NewAdmission() {
     setMessage("");
   };
 
-
   const handleReset = () => {
     setForm({ ...initialForm });
     setMessage("");
+    setMessageType("success");
   };
 
   const handleSubmit = async (event) => {
@@ -278,17 +284,62 @@ export default function NewAdmission() {
 
     if (isSaving) return;
 
-    if (!form.enrollmentNumber.trim()) {
+    // Required field validation
+    const requiredFields = [
+      {
+        value: form.recordNumber,
+        message: "Please enter Record Number.",
+      },
+      {
+        value: form.pageNumber,
+        message: "Please enter Page Number.",
+      },
+      {
+        value: form.enrollmentNumber,
+        message: "Please enter Enrollment Number.",
+      },
+      {
+        value: form.candidateName,
+        message: "Please enter Student Name.",
+      },
+      {
+        value: form.motherName,
+        message: "Please enter Mother's Name.",
+      },
+    ];
+
+    for (const field of requiredFields) {
+      if (!field.value?.trim()) {
+        setMessageType("error");
+        setMessage(field.message);
+        return;
+      }
+    }
+
+    if (!form.dob) {
       setMessageType("error");
-      setMessage("Please enter Enrollment Number.");
+      setMessage("Please select Date of Birth.");
       return;
     }
 
+    // Check valid date of birth
+    const dobDate = new Date(`${form.dob}T00:00:00`);
+
+    if (Number.isNaN(dobDate.getTime())) {
+      setMessageType("error");
+      setMessage("Please enter a valid Date of Birth.");
+      return;
+    }
+
+    // Backend payload - names match Student.js schema
     const payload = {
       tcNo: form.tcNumber.trim() || "4355",
+
       recordNo: form.recordNumber.trim(),
       pageNo: form.pageNumber.trim(),
       enrollmentNo: form.enrollmentNumber.trim(),
+
+      aadhaarNo: form.aadhaarNumber.trim(),
 
       instituteName: form.instituteName.trim(),
       registrationNumber: form.registrationNumber.trim(),
@@ -350,7 +401,8 @@ export default function NewAdmission() {
 
       if (!response.ok) {
         throw new Error(
-          result.message || "Could not save student information."
+          result.message ||
+            `Could not save student information. Status: ${response.status}`
         );
       }
 
@@ -358,12 +410,16 @@ export default function NewAdmission() {
       setMessage(
         result.message || "Student admission saved successfully."
       );
+
     } catch (error) {
+      console.error("New Admission Error:", error);
+
       setMessageType("error");
       setMessage(
         error.message ||
-        "Could not connect to backend. Check your server."
+          "Could not connect to backend. Check your server."
       );
+
     } finally {
       setIsSaving(false);
     }
@@ -387,10 +443,8 @@ export default function NewAdmission() {
       />
 
       <div className="relative z-10">
-        {/* College Header */}
-        {/* Navbar - Same Layout as Generate TC */}
         <Navbar />
-        {/* Main Content */}
+
         <main className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6 lg:px-10">
           <Link
             to="/"
@@ -439,6 +493,7 @@ export default function NewAdmission() {
             </div>
 
             <div className="space-y-7 p-4 sm:p-6 lg:p-7">
+
               {/* Record Information */}
               <div>
                 <SectionHeading icon={FileText}>
@@ -446,6 +501,7 @@ export default function NewAdmission() {
                 </SectionHeading>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
                   <Field
                     label="TC Number"
                     name="tcNumber"
@@ -457,12 +513,21 @@ export default function NewAdmission() {
                   />
 
                   <Field
+                    label="Record Number"
+                    name="recordNumber"
+                    value={form.recordNumber}
+                    onChange={handleChange}
+                    placeholder="Enter record number"
+                    icon={Hash}
+                    required
+                  />
+
+                  <Field
                     label="(1) Aadhaar Number"
                     name="aadhaarNumber"
                     value={form.aadhaarNumber}
                     onChange={handleChange}
                     placeholder="Enter 12-digit Aadhaar number"
-                    required
                   />
 
                   <Field
@@ -492,6 +557,7 @@ export default function NewAdmission() {
                 </SectionHeading>
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+
                   <Field
                     label="(2) Name of the Institute"
                     name="instituteName"
@@ -556,6 +622,7 @@ export default function NewAdmission() {
                 </SectionHeading>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
                   <Field
                     label="Race and Caste"
                     name="caste"
@@ -618,6 +685,7 @@ export default function NewAdmission() {
                 </SectionHeading>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
                   <Field
                     label="(6) Place of Birth"
                     name="placeOfBirth"
@@ -635,7 +703,6 @@ export default function NewAdmission() {
                     placeholder="Enter nationality"
                   />
 
-                  
                   <Field
                     label="(7) Date of Birth"
                     name="dob"
@@ -665,6 +732,7 @@ export default function NewAdmission() {
                 </SectionHeading>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
                   <Field
                     label="(9) Last Institute Attended"
                     name="lastInstitute"
@@ -730,22 +798,21 @@ export default function NewAdmission() {
                     />
                   )}
 
-                   
-                 <SelectField
-  label="(14) Course in Which Admitted"
-  name="course"
-  value={form.course}
-  onChange={handleChange}
-  options={[
-     "Information Technology",
-    "Computer Engineering",
-    "Electronics and Telecommunication",
-    "Electrical Engineering",
-    "Mechanical Engineering",
-    "Civil Engineering",
-  ]}
-/>
-                  
+                  <SelectField
+                    label="(14) Course in Which Admitted"
+                    name="course"
+                    value={form.course}
+                    onChange={handleChange}
+                    options={[
+                      "Information Technology",
+                      "Computer Engineering",
+                      "Electronics and Telecommunication",
+                      "Electrical Engineering",
+                      "Mechanical Engineering",
+                      "Civil Engineering",
+                      "Artificial Intelligence and Machine Learning"
+                    ]}
+                  />
 
                   <SelectField
                     label="Year"
@@ -776,6 +843,15 @@ export default function NewAdmission() {
                     onChange={handleChange}
                     icon={CalendarDays}
                   />
+
+                  <Field
+                    label="Date of Leaving"
+                    name="leavingDate"
+                    type="date"
+                    value={form.leavingDate}
+                    onChange={handleChange}
+                    icon={CalendarDays}
+                  />
                 </div>
               </div>
 
@@ -786,6 +862,7 @@ export default function NewAdmission() {
                 </SectionHeading>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
                   <div className="sm:col-span-2 xl:col-span-3">
                     <Field
                       label="Address"
@@ -823,10 +900,11 @@ export default function NewAdmission() {
               {message && (
                 <p
                   role="status"
-                  className={`rounded-xl border p-4 text-sm leading-6 ${messageType === "success"
+                  className={`rounded-xl border p-4 text-sm leading-6 ${
+                    messageType === "success"
                       ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
                       : "border-red-400/30 bg-red-400/10 text-red-100"
-                    }`}
+                  }`}
                 >
                   {message}
                 </p>
@@ -834,11 +912,13 @@ export default function NewAdmission() {
 
               {/* Actions */}
               <div className="flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+
                 <p className="text-xs text-slate-400">
                   <span className="text-red-400">*</span> Required fields
                 </p>
 
                 <div className="flex flex-col-reverse gap-3 sm:flex-row">
+
                   <button
                     type="button"
                     onClick={handleReset}
@@ -857,6 +937,7 @@ export default function NewAdmission() {
                     <Send size={17} />
                     {isSaving ? "Saving..." : "Submit Admission"}
                   </button>
+
                 </div>
               </div>
 
