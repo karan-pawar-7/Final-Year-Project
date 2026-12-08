@@ -463,6 +463,386 @@
 
 
 
+// import { useState } from "react";
+// import { createPortal } from "react-dom";
+// import dteLogoPng from "../assets/Collage-logo.png";
+
+// const formatDate = (value) => {
+//   if (!value) return "";
+
+//   const d = new Date(value);
+
+//   if (Number.isNaN(d.getTime())) return String(value);
+
+//   return `${String(d.getDate()).padStart(2, "0")}/${String(
+//     d.getMonth() + 1
+//   ).padStart(2, "0")}/${d.getFullYear()}`;
+// };
+
+// // Academic session
+// const sessionFromDate = (value) => {
+//   const d = value ? new Date(value) : new Date();
+
+//   const base = Number.isNaN(d.getTime()) ? new Date() : d;
+
+//   const start =
+//     base.getMonth() >= 5
+//       ? base.getFullYear()
+//       : base.getFullYear() - 1;
+
+//   return `${start}-${String(start + 1).slice(2)}`;
+// };
+
+// /* Handwritten-looking filled value */
+// function Fill({ children, className = "" }) {
+//   return (
+//     <span
+//       className={`bf-fill inline-block border-b border-dotted border-black px-2 text-center ${className}`}
+//     >
+//       {children || "\u00A0"}
+//     </span>
+//   );
+// }
+
+// export default function BonafideCertificate({
+//   data = {},
+//   certificate = {},
+//   showPrintButton = true,
+// }) {
+//   const [imgError, setImgError] = useState(false);
+
+//   const student = certificate.snapshot || data || {};
+
+//   const issueDate = certificate.issueDate || new Date();
+
+//   const serialNo =
+//     certificate.serialNo || student.bonafideNo || "";
+
+//   const session =
+//     certificate.session || sessionFromDate(issueDate);
+
+//   const name =
+//     student.fullName ||
+//     student.studentName ||
+//     student.name ||
+//     "";
+
+//   const roll =
+//     student.rollNumber ||
+//     student.rollNo ||
+//     "";
+
+//   const termYear =
+//     student.academicYear ||
+//     student.termYear ||
+//     "";
+
+//   // Branch
+//   const branchName =
+//     student.branch ||
+//     String(student.course || "").replace(
+//       /^diploma in\s*/i,
+//       ""
+//     );
+
+//   const yearOfStudy =
+//     student.yearOfStudy || student.year || "";
+
+//   const courseText = [
+//     branchName,
+//     yearOfStudy ? `[${yearOfStudy}]` : "",
+//   ]
+//     .filter(Boolean)
+//     .join(" ");
+
+//   // Date of Birth
+//   const dob = formatDate(
+//     student.dateOfBirth || student.dob
+//   );
+
+//   // Aadhaar Number
+//   const aadhaarNumber =
+//     student.aadhaarNumber ||
+//     student.aadharNumber ||
+//     student.aadhaarNo ||
+//     student.aadharNo ||
+//     "";
+
+//   const renderPaper = (id) => (
+//     <div
+//       id={id}
+//       className="bf-paper relative mx-auto w-full max-w-[840px] border-2 border-black bg-white text-black shadow-2xl"
+//       style={{
+//         fontFamily: "'Tinos', 'Times New Roman', Times, serif",
+//         aspectRatio: "1.42 / 1",
+//       }}
+//     >
+//       <div className="bf-inner flex h-full flex-col justify-between p-6 sm:p-8">
+
+//         {/* ---------- Header ---------- */}
+
+//         <div>
+//           <div className="flex items-center border-b-2 border-black pb-2">
+
+//             <div className="w-16 shrink-0 sm:w-20">
+//               {!imgError ? (
+//                 <img
+//                   src={dteLogoPng}
+//                   alt="Emblem"
+//                   className="h-14 w-14 object-contain grayscale sm:h-[72px] sm:w-[72px]"
+//                   onError={() => setImgError(true)}
+//                 />
+//               ) : (
+//                 <div className="h-14 w-14 rounded-full border-2 border-black sm:h-[72px] sm:w-[72px]" />
+//               )}
+//             </div>
+
+//             <div className="flex-1 pr-16 text-center sm:pr-20">
+
+//               <h1 className="bf-title text-[17px] font-bold uppercase tracking-[0.06em] sm:text-[26px]">
+//                 GOVERNMENT POLYTECHNIC, AMBAD
+//               </h1>
+
+//               <div className="text-[10px] sm:text-[13px]">
+//                 Mhada Colony, Pachod Road, Ambad, Dist. Jalna
+//               </div>
+
+//               <div className="text-[10px] sm:text-[13px]">
+//                 E-mail: gpambad.dte@gmail.com
+//               </div>
+
+//             </div>
+//           </div>
+
+//           {/* No. + Date */}
+
+//           <div className="bf-text mt-3 flex items-end justify-between text-[11px] sm:text-[15px]">
+
+//             <div className="flex items-end gap-4">
+//               <span>No.GPA/SS/Bon/Cert/{session}</span>
+
+//               <span className="text-[15px] font-semibold text-red-600 sm:text-[22px]">
+//                 {serialNo}
+//               </span>
+//             </div>
+
+//             <div className="flex items-end gap-2">
+//               <span>Date -</span>
+
+//               <span className="bf-ink text-[13px] sm:text-[19px]">
+//                 {formatDate(issueDate)}
+//               </span>
+//             </div>
+
+//           </div>
+
+//           {/* Title */}
+
+//           <div className="mt-2 text-center">
+//             <h2 className="inline-block border-b-2 border-black text-[15px] font-bold uppercase tracking-[0.08em] sm:text-[22px]">
+//               BONAFIDE CERTIFICATE
+//             </h2>
+//           </div>
+
+//         </div>
+
+//         {/* ---------- Body ---------- */}
+
+//         <div className="bf-text flex-1 space-y-[2.4%] pt-4 text-[12px] leading-none sm:text-[16.5px]">
+
+//           <div className="flex items-end gap-2">
+//             <span className="shrink-0">
+//               This is certify that Shri/Kum.
+//             </span>
+
+//             <Fill className="bf-ink flex-1 uppercase">
+//               {name}
+//             </Fill>
+//           </div>
+
+//           <div className="flex items-end gap-2">
+//             <Fill className="flex-1">&nbsp;</Fill>
+
+//             <span className="shrink-0">
+//               Roll No.
+//             </span>
+
+//             <Fill className="bf-ink w-20 sm:w-32">
+//               {roll}
+//             </Fill>
+
+//             <span className="shrink-0">
+//               is/was a bonafide
+//             </span>
+//           </div>
+
+//           <div className="flex items-end gap-2">
+//             <span className="shrink-0">
+//               student of this institute in Even/old term of year
+//             </span>
+
+//             <span className="bf-ink">
+//               {termYear}
+//             </span>
+//           </div>
+
+//           <div className="flex items-end gap-2 pl-6 sm:pl-10">
+//             <span className="shrink-0">
+//               He/She is/was studying in Course Diploma in
+//             </span>
+
+//             <Fill className="bf-ink flex-1">
+//               {courseText}
+//             </Fill>
+
+//             <span className="shrink-0">
+//               Which is
+//             </span>
+//           </div>
+
+//           <div>
+//             a regular course of year&apos;s Duration.
+//           </div>
+
+//           <div className="pl-6 sm:pl-10">
+//             He/She bears a good moral Character
+//           </div>
+
+//         </div>
+
+//         {/* ---------- Footer ---------- */}
+
+//         <div className="bf-text flex items-end justify-between text-[12px] sm:text-[16.5px]">
+
+//           {/* Aadhaar Number + DOB */}
+
+//           <div className="flex flex-col items-start gap-2">
+
+//             {/* Aadhaar Number */}
+
+//             <div className="flex items-end gap-2">
+//               <span className="shrink-0">
+//                 Aadhaar No. :-
+//               </span>
+
+//               <span className="bf-ink text-[13px] sm:text-[18px]">
+//                 {aadhaarNumber || ""}
+//               </span>
+//             </div>
+
+//             {/* Date of Birth */}
+
+//             <div className="flex items-end gap-2">
+//               <span className="shrink-0">
+//                 Date of Birth :-
+//               </span>
+
+//               <span className="bf-ink text-[14px] sm:text-[19px]">
+//                 {dob || "   /   /"}
+//               </span>
+//             </div>
+
+//           </div>
+
+//           {/* Principal */}
+
+//           <div className="text-right font-bold leading-snug">
+//             <div>Principal,</div>
+//             <div>Government Polytechnic, Ambad</div>
+//           </div>
+
+//         </div>
+
+//       </div>
+//     </div>
+//   );
+
+//   return (
+//     <div className="bg-slate-100 p-3 text-black sm:p-6">
+
+//       {showPrintButton && (
+//         <div className="mx-auto mb-4 flex max-w-[840px] justify-end print:hidden">
+//           <button
+//             type="button"
+//             onClick={() => window.print()}
+//             className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+//           >
+//             Print / Save as PDF
+//           </button>
+//         </div>
+//       )}
+
+//       {renderPaper("bf-certificate-screen")}
+
+//       <style>{`
+//         .bf-ink {
+//           color: #1d3fa8;
+//           font-weight: 700;
+//           letter-spacing: 0.02em;
+//         }
+
+//         .bf-fill {
+//           min-height: 1.2em;
+//         }
+
+//         #bf-print-root {
+//           display: none;
+//         }
+
+//         @page {
+//           size: A4 portrait;
+//           margin: 8mm;
+//         }
+
+//         @media print {
+
+//           html, body {
+//             margin: 0 !important;
+//             padding: 0 !important;
+//             height: auto !important;
+//             overflow: visible !important;
+//             background: #fff !important;
+//             -webkit-print-color-adjust: exact !important;
+//             print-color-adjust: exact !important;
+//           }
+
+//           body > *:not(#bf-print-root) {
+//             display: none !important;
+//           }
+
+//           #bf-print-root {
+//             display: block !important;
+//           }
+
+//           #bf-print-copy {
+//             width: 194mm !important;
+//             max-width: none !important;
+//             margin: 0 !important;
+//             box-shadow: none !important;
+//             break-inside: avoid !important;
+//             page-break-after: avoid !important;
+//           }
+
+//         }
+//       `}</style>
+
+//       {createPortal(
+//         <div id="bf-print-root">
+//           {renderPaper("bf-print-copy")}
+//         </div>,
+//         document.body
+//       )}
+
+//     </div>
+//   );
+// }
+
+
+
+
+
+
+
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import dteLogoPng from "../assets/Collage-logo.png";
@@ -493,7 +873,7 @@ const sessionFromDate = (value) => {
   return `${start}-${String(start + 1).slice(2)}`;
 };
 
-/* Handwritten-looking filled value */
+/* Filled value */
 function Fill({ children, className = "" }) {
   return (
     <span
@@ -579,7 +959,7 @@ export default function BonafideCertificate({
     >
       <div className="bf-inner flex h-full flex-col justify-between p-6 sm:p-8">
 
-        {/* ---------- Header ---------- */}
+        {/* HEADER */}
 
         <div>
           <div className="flex items-center border-b-2 border-black pb-2">
@@ -614,7 +994,7 @@ export default function BonafideCertificate({
             </div>
           </div>
 
-          {/* No. + Date */}
+          {/* CERTIFICATE NUMBER + DATE */}
 
           <div className="bf-text mt-3 flex items-end justify-between text-[11px] sm:text-[15px]">
 
@@ -636,7 +1016,7 @@ export default function BonafideCertificate({
 
           </div>
 
-          {/* Title */}
+          {/* TITLE */}
 
           <div className="mt-2 text-center">
             <h2 className="inline-block border-b-2 border-black text-[15px] font-bold uppercase tracking-[0.08em] sm:text-[22px]">
@@ -646,16 +1026,14 @@ export default function BonafideCertificate({
 
         </div>
 
-        {/* ---------- Body ---------- */}
+        {/* BODY */}
 
-        <div className="bf-text flex-1 space-y-[2.4%] pt-4 text-[12px] leading-none sm:text-[16.5px]">
-
+        <div className="bf-text flex-1 space-y-[2.4%] pt-6 text-[12px] leading-none sm:text-[16.5px]">
           <div className="flex items-end gap-2">
             <span className="shrink-0">
               This is certify that Shri/Kum.
             </span>
-
-            <Fill className="bf-ink flex-1 uppercase">
+            <Fill className="bf-ink flex-1 mr-8 uppercase">
               {name}
             </Fill>
           </div>
@@ -686,7 +1064,9 @@ export default function BonafideCertificate({
             </span>
           </div>
 
-          <div className="flex items-end gap-2 pl-6 sm:pl-10">
+          {/* COURSE - SAME STARTING POSITION */}
+
+          <div className="flex items-end gap-2">
             <span className="shrink-0">
               He/She is/was studying in Course Diploma in
             </span>
@@ -704,21 +1084,21 @@ export default function BonafideCertificate({
             a regular course of year&apos;s Duration.
           </div>
 
-          <div className="pl-6 sm:pl-10">
+          {/* MORAL CHARACTER - SAME STARTING POSITION */}
+
+          <div>
             He/She bears a good moral Character
           </div>
 
         </div>
 
-        {/* ---------- Footer ---------- */}
+        {/* FOOTER */}
 
         <div className="bf-text flex items-end justify-between text-[12px] sm:text-[16.5px]">
 
-          {/* Aadhaar Number + DOB */}
+          {/* AADHAAR + DOB */}
 
           <div className="flex flex-col items-start gap-2">
-
-            {/* Aadhaar Number */}
 
             <div className="flex items-end gap-2">
               <span className="shrink-0">
@@ -729,8 +1109,6 @@ export default function BonafideCertificate({
                 {aadhaarNumber || ""}
               </span>
             </div>
-
-            {/* Date of Birth */}
 
             <div className="flex items-end gap-2">
               <span className="shrink-0">
@@ -744,11 +1122,17 @@ export default function BonafideCertificate({
 
           </div>
 
-          {/* Principal */}
+          {/* PRINCIPAL - CENTER POSITION */}
 
-          <div className="text-right font-bold leading-snug">
+          <div className="w-[45%] text-center font-bold leading-snug">
+
+            {/* SIGNATURE LINE */}
+
+
             <div>Principal,</div>
+
             <div>Government Polytechnic, Ambad</div>
+
           </div>
 
         </div>
@@ -775,6 +1159,7 @@ export default function BonafideCertificate({
       {renderPaper("bf-certificate-screen")}
 
       <style>{`
+
         .bf-ink {
           color: #1d3fa8;
           font-weight: 700;
@@ -790,40 +1175,51 @@ export default function BonafideCertificate({
         }
 
         @page {
-          size: A4 portrait;
-          margin: 8mm;
-        }
+  size: A4 landscape;
+  margin: 8mm;
+}
 
-        @media print {
+@media print {
 
-          html, body {
-            margin: 0 !important;
-            padding: 0 !important;
-            height: auto !important;
-            overflow: visible !important;
-            background: #fff !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: visible !important;
+    background: white !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
 
-          body > *:not(#bf-print-root) {
-            display: none !important;
-          }
+  body > *:not(#bf-print-root) {
+    display: none !important;
+  }
 
-          #bf-print-root {
-            display: block !important;
-          }
+  #bf-print-root {
+    display: block !important;
+    width: 100% !important;
+  }
 
-          #bf-print-copy {
-            width: 194mm !important;
-            max-width: none !important;
-            margin: 0 !important;
-            box-shadow: none !important;
-            break-inside: avoid !important;
-            page-break-after: avoid !important;
-          }
+  #bf-print-copy {
+    width: 275mm !important;
+    max-width: none !important;
+    aspect-ratio: 1.42 / 1 !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    break-inside: avoid !important;
+    page-break-after: avoid !important;
+  }
 
-        }
+  #bf-print-copy .bf-inner {
+    padding: 8mm !important;
+  }
+
+}
+
       `}</style>
 
       {createPortal(
