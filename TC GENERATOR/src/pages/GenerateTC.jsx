@@ -39,8 +39,8 @@ const formatDateDDMMYYYY = (value) => {
 
 const display = (value, fallback = "—") =>
   value !== undefined &&
-  value !== null &&
-  String(value).trim() !== ""
+    value !== null &&
+    String(value).trim() !== ""
     ? value
     : fallback;
 
@@ -83,11 +83,34 @@ function TransferCertificate({ data = {}, certificate = {} }) {
     student.course ||
     "Diploma in Information Technology";
 
-  const yearOfStudy =
-    student.yearOfStudy ||
-    student.academicYear ||
-    student.year ||
-    "First Year";
+  const yearOfStudy = (() => {
+    const value = String(
+      student.yearOfStudy ||
+      student.year ||
+      student.academicYear ||
+      ""
+    ).trim().toLowerCase();
+
+    if (
+      value.includes("first") ||
+      value === "1" ||
+      value === "1st"
+    ) return "First";
+
+    if (
+      value.includes("second") ||
+      value === "2" ||
+      value === "2nd"
+    ) return "Second";
+
+    if (
+      value.includes("third") ||
+      value === "3" ||
+      value === "3rd"
+    ) return "Third";
+
+    return value || "First";
+  })();
 
   const reasonOfLeaving =
     student.reasonOfLeaving || student.reasonForLeaving || "";
@@ -115,15 +138,40 @@ function TransferCertificate({ data = {}, certificate = {} }) {
     );
   };
 
+
+  const formatAdmittedYear = (value) => {
+    if (!value) return "";
+
+    const year = String(value).trim().toLowerCase();
+
+    const yearMap = {
+      "1": "First Year",
+      "1st": "First Year",
+      "first": "First Year",
+      "first year": "First Year",
+      "2": "Second Year",
+      "2nd": "Second Year",
+      "second": "Second Year",
+      "second year": "Second Year",
+      "3": "Third Year",
+      "3rd": "Third Year",
+      "third": "Third Year",
+      "third year": "Third Year",
+    };
+
+    return yearMap[year] || value;
+  };
+
   const renderPaper = (id) => (
     <div
       id={id}
-      className="lc-paper relative mx-auto w-full max-w-[840px] border-2 border-black bg-[#E2EDE2] p-2 text-black shadow-2xl"
+      className="lc-paper relative mx-auto w-full max-w-[840px] border-2 border-black bg-white p-2 text-black shadow-2xl"
       style={{
         fontFamily: "'Tinos', 'Times New Roman', Times, serif",
       }}
     >
-      <div className="relative isolate flex h-full flex-col justify-between border border-black bg-[#E2EDE2] p-5 sm:p-8">
+      <div className="relative isolate flex h-full flex-col justify-between border border-black bg-white p-5 sm:p-8">
+
         {/* CENTER WATERMARK */}
         <img
           src={dteLogoPng}
@@ -135,6 +183,7 @@ function TransferCertificate({ data = {}, certificate = {} }) {
         {/* HEADER */}
         <div className="relative z-10">
           <div className="flex items-center justify-between border-b border-black pb-2.5">
+
             <div className="flex flex-shrink-0 items-center justify-center pl-1">
               {!imgError ? (
                 <img
@@ -161,16 +210,12 @@ function TransferCertificate({ data = {}, certificate = {} }) {
                 (Under Directorate of Technical Education, Mumbai M.S.)
               </div>
 
-              <h1 className="my-1 text-[19px] font-bold uppercase leading-snug tracking-tight sm:text-[23px]">
+              <h1 className="my-1 text-[20px] font-bold uppercase leading-snug tracking-tight sm:text-[26px]">
                 GOVERNMENT POLYTECHNIC, AMBAD
               </h1>
 
               <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
                 Mhada Colony, Pachod Road, Ambad, Dist. Jalna - 431 204
-              </div>
-
-              <div className="text-[10.5px] font-normal leading-tight sm:text-[11.5px]">
-                Phone: 02483 275110
               </div>
 
               <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-3 text-[9.5px] font-normal leading-tight sm:text-[11px]">
@@ -187,8 +232,7 @@ function TransferCertificate({ data = {}, certificate = {} }) {
 
           {/* CERTIFICATE TITLE */}
           <div className="mb-2 mt-3 text-center">
-            <h2 className="inline-block text-[16px] font-bold uppercase tracking-normal sm:text-[17px]">
-              ** LEAVING CERTIFICATE ** (Original Copy)
+            <h2 className="inline-block text-[19px] font-bold uppercase tracking-normal sm:text-[20px]">              ** LEAVING CERTIFICATE ** (Original Copy)
             </h2>
 
             <p className="mx-auto mt-1 max-w-2xl px-2 text-[9px] font-normal leading-normal sm:px-4 sm:text-[10px]">
@@ -200,13 +244,13 @@ function TransferCertificate({ data = {}, certificate = {} }) {
           </div>
 
           {/* TC NUMBER */}
-          <div className="mb-3 mt-2 text-[14px] font-normal">
-            TC NO. : <span className="text-[14.5px]">{display(tcNo)}</span>
+          <div className="mb-3 mt-2 text-[16px] font-normal">            TC NO. : <span className="text-[14.5px]">{display(tcNo)}</span>
           </div>
         </div>
 
         {/* STUDENT DETAILS */}
-        <div className="relative z-10 flex-1 space-y-3.5 py-1 text-[12px] font-normal leading-relaxed sm:space-y-4 sm:text-[13.5px]">
+        <div className="relative z-10 flex-1 space-y-3.5 py-1 text-[13.5px] font-normal leading-relaxed sm:space-y-4 sm:text-[14.5px]">
+
           <div className="grid grid-cols-[28px_112px_12px_minmax(0,1fr)_105px_12px_115px] items-baseline gap-x-1">
             <span>1.</span>
             <span className="whitespace-nowrap">Registration No.</span>
@@ -264,7 +308,7 @@ function TransferCertificate({ data = {}, certificate = {} }) {
 
           <div className="grid grid-cols-[28px_220px_12px_minmax(0,1fr)_112px_12px_100px] items-baseline">
             <span>6.</span>
-            <span>Race and Caste</span>
+            <span>Caste and SubCaste</span>
             <span>:</span>
             <span className="min-w-0 break-words uppercase">
               {display(raceAndCaste, "")}
@@ -377,7 +421,9 @@ function TransferCertificate({ data = {}, certificate = {} }) {
               <span></span>
               <span>Year</span>
               <span>:</span>
-              <span>{display(yearOfStudy)}</span>
+              <span>
+                {display(formatAdmittedYear(yearOfStudy))}
+              </span>
             </div>
           </div>
 
@@ -407,41 +453,41 @@ function TransferCertificate({ data = {}, certificate = {} }) {
         <div className="relative z-10 mt-0 pt-0 pb-3">
           <div className="mb-3.5 border-t border-black" />
 
-          <div className="mb-6 text-left text-[12px] font-normal sm:text-[13.5px]">
-            Certified that the above information is in accordance with
+          <div className="mb-6 text-left text-[15px] font-normal sm:text-[16px]">            Certified that the above information is in accordance with
             the Polytechnic / Institute Register.
           </div>
 
-          <div className="grid grid-cols-3 items-end pb-1 text-[12px] font-normal sm:text-[13.5px]">
-            <div className="space-y-1.5">
-              <div>
-                Date&nbsp;&nbsp;: {formatDateDDMMYYYY(issueDate)}
-              </div>
-              <div>Place&nbsp;: Ambad</div>
+          <div className="grid grid-cols-3 items-end pb-1 text-[15px] font-normal sm:text-[16px]">            <div className="space-y-1.5">
+            <div>
+              Date&nbsp;&nbsp;: {formatDateDDMMYYYY(issueDate)}
             </div>
+            <div>Place&nbsp;: Ambad</div>
+          </div>
 
             <div className="text-center">
               <div className="h-16" />
               <div>Clerk</div>
-              <div className="text-[11px] sm:text-[12px]">
+              <div className="text-[12px] sm:text-[13px]">
                 (Student Section)
               </div>
             </div>
 
             <div className="flex flex-col items-center text-center">
               <div className="h-16" />
-              <div className="text-[13px] font-bold uppercase sm:text-[14px]">
+              <div className="text-[14px] font-bold uppercase sm:text-[15px]">
                 PRINCIPAL
               </div>
-              <div className="text-[10px] leading-tight sm:text-[12px]">
+              <div className="text-[11px] leading-tight sm:text-[13px]">
                 Government Polytechnic Ambad
               </div>
             </div>
           </div>
         </div>
+
       </div>
     </div>
   );
+
 
   return (
     <div className="min-h-screen bg-slate-100 p-3 text-black sm:p-6">
@@ -457,61 +503,123 @@ function TransferCertificate({ data = {}, certificate = {} }) {
 
       {renderPaper("lc-certificate-screen")}
 
+
       <style>{`
-        #lc-print-root { display: none; }
+  #lc-print-root {
+    display: none;
+  }
 
-        @page { size: A4 portrait; margin: 6mm; }
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
 
-        @media print {
-          html, body {
-            margin: 0 !important;
-            padding: 0 !important;
-            height: auto !important;
-            overflow: visible !important;
-            background: #fff !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
+  /* =================================
+     ALL CERTIFICATE FONT SIZES
+  ================================= */
 
-          body > *:not(#lc-print-root) { display: none !important; }
-          #lc-print-root { display: block !important; }
+  .lc-paper,
+  .lc-paper * {
+    font-size: 15px !important;
+  }
 
-          #lc-print-copy {
-            width: 198mm !important;
-            max-width: none !important;
-            height: 283mm !important;
-            margin: 0 !important;
-            padding: 2mm !important;
-            box-sizing: border-box !important;
-            box-shadow: none !important;
-            overflow: hidden !important;
-            break-inside: avoid !important;
-            page-break-after: avoid !important;
-          }
+ /* GOVERNMENT POLYTECHNIC, AMBAD */
+.lc-paper h1,
+#lc-print-copy h1 {
+  font-size: 20px !important;
+  line-height: 1.2 !important;
+  font-weight: bold !important;
+  white-space: nowrap !important;
 
-          #lc-print-copy > div {
-            height: 100% !important;
-            padding: 4mm !important;
-            box-sizing: border-box !important;
-          }
+  }
 
-          #lc-print-copy > div > div:nth-child(3),
-          #lc-print-copy > div > div:nth-child(3) * {
-            font-size: 12px !important;
-            line-height: 1.2 !important;
-          }
+  /* Certificate Heading */
+  .lc-paper h2 {
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+  }
 
-          #lc-print-copy > div > div:nth-child(3) > * + * {
-            margin-top: 1.5mm !important;
-          }
+  /* Certificate Description */
+  .lc-paper p {
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+  }
 
-          #lc-print-copy > div > div:last-child {
-            margin-top: 0 !important;
-            padding-top: 0 !important;
-            padding-bottom: 0 !important;
-          }
-        }
-      `}</style>
+  /* Bold Text */
+  .lc-paper .font-bold {
+    font-size: 16px !important;
+  }
+
+  /* =================================
+     PRINT SETTINGS
+  ================================= */
+
+  @media print {
+    html,
+    body {
+      margin: 0 !important;
+      padding: 0 !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #fff !important;
+
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body > *:not(#lc-print-root) {
+      display: none !important;
+    }
+
+    #lc-print-root {
+      display: block !important;
+    }
+
+    #lc-print-copy {
+      width: 198mm !important;
+      max-width: none !important;
+      height: 283mm !important;
+      margin: 0 !important;
+      padding: 2mm !important;
+      box-sizing: border-box !important;
+      box-shadow: none !important;
+      overflow: hidden !important;
+      break-inside: avoid !important;
+      page-break-after: avoid !important;
+    }
+
+    #lc-print-copy > div {
+      height: 100% !important;
+      padding: 4mm !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Student Details Font Size */
+    #lc-print-copy > div > div:nth-child(3),
+    #lc-print-copy > div > div:nth-child(3) * {
+      font-size: 15px !important;
+      line-height: 1.3 !important;
+    }
+
+    #lc-print-copy > div > div:nth-child(3) > * + * {
+      margin-top: 1.5mm !important;
+    }
+
+    /* Footer Position */
+    #lc-print-copy > div > div:last-child {
+      margin-top: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    /* White Background */
+    #lc-print-copy,
+    #lc-print-copy > div {
+      background: #fff !important;
+    }
+  }
+`}</style>
+
 
       {createPortal(
         <div id="lc-print-root">{renderPaper("lc-print-copy")}</div>,
@@ -726,9 +834,9 @@ export default function GenerateTC() {
       if (!response.ok) {
         throw new Error(
           result.message ||
-            (response.status === 404
-              ? "Student not found for this enrollment number."
-              : "Could not fetch student information.")
+          (response.status === 404
+            ? "Student not found for this enrollment number."
+            : "Could not fetch student information.")
         );
       }
 
@@ -755,7 +863,7 @@ export default function GenerateTC() {
     } catch (error) {
       setFeedback(
         error.message ||
-          "Could not connect to the backend. Make sure the backend server is running.",
+        "Could not connect to the backend. Make sure the backend server is running.",
         "error"
       );
     } finally {
@@ -836,7 +944,7 @@ export default function GenerateTC() {
     } catch (error) {
       setFeedback(
         error.message ||
-          "Could not generate TC. Please check the backend connection.",
+        "Could not generate TC. Please check the backend connection.",
         "error"
       );
     } finally {
@@ -1086,13 +1194,13 @@ export default function GenerateTC() {
 
       setFeedback(
         result.message ||
-          "Approval request submitted. After the admin approves it, click Generate TC Again.",
+        "Approval request submitted. After the admin approves it, click Generate TC Again.",
         "success"
       );
     } catch (error) {
       setFeedback(
         error.message ||
-          "Could not submit the request. Please try again.",
+        "Could not submit the request. Please try again.",
         "error"
       );
     } finally {
@@ -1188,18 +1296,16 @@ export default function GenerateTC() {
                   type="button"
                   onClick={() => changeSearchType("enrollment")}
                   aria-pressed={searchType === "enrollment"}
-                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${
-                    searchType === "enrollment"
-                      ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
-                      : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
-                  }`}
+                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${searchType === "enrollment"
+                    ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
+                    : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
+                    }`}
                 >
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
-                      searchType === "enrollment"
-                        ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
-                        : "bg-blue-600"
-                    }`}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${searchType === "enrollment"
+                      ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
+                      : "bg-blue-600"
+                      }`}
                   >
                     <Hash size={21} />
                   </div>
@@ -1224,18 +1330,16 @@ export default function GenerateTC() {
                   type="button"
                   onClick={() => changeSearchType("name")}
                   aria-pressed={searchType === "name"}
-                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${
-                    searchType === "name"
-                      ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
-                      : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
-                  }`}
+                  className={`flex max-w-[400px] items-center gap-3 rounded-2xl border p-3 text-left transition sm:p-4 ${searchType === "name"
+                    ? "border-cyan-400 bg-cyan-400/10 shadow-lg shadow-cyan-950/20"
+                    : "border-white/10 bg-white/5 hover:border-cyan-400/40 hover:bg-white/10"
+                    }`}
                 >
                   <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
-                      searchType === "name"
-                        ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
-                        : "bg-blue-600"
-                    }`}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${searchType === "name"
+                      ? "bg-gradient-to-br from-blue-600 to-cyan-400 shadow-lg shadow-cyan-500/30"
+                      : "bg-blue-600"
+                      }`}
                   >
                     <UserRound size={21} />
                   </div>
@@ -1380,15 +1484,14 @@ export default function GenerateTC() {
                 {message && (
                   <div
                     role="status"
-                    className={`mt-4 rounded-xl border p-4 text-sm leading-6 ${
-                      messageType === "error"
-                        ? "border-red-400/30 bg-red-400/10 text-red-100"
-                        : messageType === "success"
+                    className={`mt-4 rounded-xl border p-4 text-sm leading-6 ${messageType === "error"
+                      ? "border-red-400/30 bg-red-400/10 text-red-100"
+                      : messageType === "success"
                         ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
                         : messageType === "warning"
-                        ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
-                        : "border-cyan-400/30 bg-cyan-400/10 text-cyan-100"
-                    }`}
+                          ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
+                          : "border-cyan-400/30 bg-cyan-400/10 text-cyan-100"
+                      }`}
                   >
                     {message}
                   </div>
@@ -1634,8 +1737,8 @@ export default function GenerateTC() {
                   {isSavingReason
                     ? "Saving Reason..."
                     : isGenerating
-                    ? "Generating TC..."
-                    : "Confirm & Generate TC"}
+                      ? "Generating TC..."
+                      : "Confirm & Generate TC"}
                 </button>
               </div>
             </div>
