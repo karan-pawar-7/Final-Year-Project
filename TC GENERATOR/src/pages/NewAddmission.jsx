@@ -176,7 +176,7 @@ function Field({
     <div className="min-w-0">
       <label
         htmlFor={name}
-        className="mb-1.5 block text-sm font-semibold text-slate-200"
+        className="mb-1.5 block text-lg font-semibold text-slate-200"
       >
         {label}
         {required && <span className="ml-1 text-red-400">*</span>}
@@ -216,7 +216,7 @@ function SelectField({
     <div className="min-w-0">
       <label
         htmlFor={name}
-        className="mb-1.5 block text-sm font-semibold text-slate-200"
+        className="mb-1.5 block text-lg font-semibold text-slate-200"
       >
         {label}
       </label>

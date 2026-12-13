@@ -24,7 +24,7 @@ const API_URL = `${API_BASE_URL}/api/students`;
 const studentFields = [
   // Record Information
   { label: "TC Number", name: "tcNo" },
-  { label: "Record Number", name: "recordNo", required: true },
+  { label: "Record Number", name: "recordNo" },
   { label: "Page Number", name: "pageNo", required: true },
   { label: "Institute Name", name: "instituteName" },
   { label: "Registration Number", name: "registrationNumber" },
@@ -39,7 +39,6 @@ const studentFields = [
   { label: "Category", name: "category" },
   { label: "Religion", name: "religion" },
   { label: "Nationality", name: "nationality" },
-  { label: "Other Nationality", name: "otherNationality" },
   { label: "Place of Birth", name: "placeOfBirth" },
   {
     label: "Date of Birth",
@@ -53,11 +52,8 @@ const studentFields = [
   { label: "Last Institute Attended", name: "lastInstituteAttended" },
   { label: "Date of Admission", name: "dateOfAdmission", type: "date" },
   { label: "Progress", name: "progress" },
-  { label: "Other Progress Details", name: "progressOther" },
   { label: "Conduct", name: "conduct" },
-  { label: "Other Conduct Details", name: "conductOther" },
   { label: "Course", name: "course" },
-  { label: "Branch", name: "branch" },
   { label: "Year", name: "year" },
   { label: "Academic Year", name: "academicYear" },
   { label: "Admission From", name: "admissionFrom", type: "date" },
@@ -86,7 +82,6 @@ const emptyStudent = {
   category: "",
   religion: "",
   nationality: "",
-  otherNationality: "",
   placeOfBirth: "",
   dateOfBirth: "",
   dobInWords: "",
@@ -94,11 +89,8 @@ const emptyStudent = {
   lastInstituteAttended: "",
   dateOfAdmission: "",
   progress: "",
-  progressOther: "",
   conduct: "",
-  conductOther: "",
   course: "",
-  branch: "",
   year: "",
   academicYear: "",
   admissionFrom: "",
@@ -125,7 +117,6 @@ const personalFields = [
   "category",
   "religion",
   "nationality",
-  "otherNationality",
   "placeOfBirth",
   "dateOfBirth",
   "dobInWords",
@@ -135,11 +126,8 @@ const academicFields = [
   "lastInstituteAttended",
   "dateOfAdmission",
   "progress",
-  "progressOther",
   "conduct",
-  "conductOther",
   "course",
-  "branch",
   "year",
   "academicYear",
   "admissionFrom",
@@ -294,12 +282,11 @@ export default function EditStudent() {
     if (
       !student.fullName.trim() ||
       !student.motherName.trim() ||
-      !student.recordNo.trim() ||
       !student.pageNo.trim() ||
       !student.dateOfBirth
     ) {
       showMessage(
-        "Please fill all required fields: Record Number, Page Number, Student Name, Mother's Name and Date of Birth."
+        "Please fill all required fields: Page Number, Student Name, Mother's Name and Date of Birth."
       );
       return;
     }
@@ -372,7 +359,7 @@ export default function EditStudent() {
         <div key={field.name}>
           <label
             htmlFor={field.name}
-            className="mb-2 block text-sm font-medium text-slate-300"
+            className="mb-2 block text-lg font-semibold text-cyan-400"
           >
             {field.label}
             {field.required && (
