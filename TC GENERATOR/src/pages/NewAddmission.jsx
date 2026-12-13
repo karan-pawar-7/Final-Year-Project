@@ -884,15 +884,15 @@ export default function NewAdmission() {
                     icon={Phone}
                   />
 
-                  <Field
-                    label="Email Address"
-                    name="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    placeholder="Enter email address"
-                    type="email"
-                    icon={Mail}
-                  />
+                 <Field
+                  label="Email Address"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="Enter email address (optional)"
+                  type="text"
+                  icon={Mail}
+                />
                 </div>
               </div>
 
