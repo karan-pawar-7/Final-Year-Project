@@ -1,6 +1,7 @@
 
 const express = require("express");
 const mongoose = require("mongoose");
+const TCCounter = require("../models/TCCounter");
 
 const router = express.Router();
 
@@ -22,10 +23,13 @@ function sanitizeDoc(row) {
       .replace(/\./g, "_")
       .trim();
 
-    if (safeKey && safeKey !== "_id") {
+    if (safeKey && safeKey !== "_id" && safeKey !== "tcNo") {
       clean[safeKey] = val;
     }
   }
+
+  // Excel मधील TC Number कधीही स्वीकारायचा नाही
+  delete clean.tcNo;
 
   return clean;
 }
@@ -67,7 +71,7 @@ router.post("/import", async (req, res) => {
     const seenEnrollmentNumbers = new Set();
     const candidates = [];
 
-    // STEP 1: Validate Excel rows and find duplicates inside Excel
+    // STEP 1: Validate Excel rows
     rows.forEach((row, index) => {
       const rowNumber = index + 2;
       const student = sanitizeDoc(row);
@@ -105,8 +109,6 @@ router.post("/import", async (req, res) => {
       });
     });
 
-    // If Excel contains invalid or duplicate enrollment numbers,
-    // cancel the complete import.
     if (errors.length > 0) {
       return res.status(409).json({
         success: false,
@@ -120,7 +122,7 @@ router.post("/import", async (req, res) => {
       });
     }
 
-    // STEP 2: Check all enrollment numbers in database
+    // STEP 2: Check existing Enrollment Numbers
     const enrollmentNumbers = candidates.map(
       (item) => item.enrollmentNo
     );
@@ -136,7 +138,6 @@ router.post("/import", async (req, res) => {
       })
       .toArray();
 
-    // STEP 3: If even one enrollment exists, cancel entire import
     if (existingStudents.length > 0) {
       const existingSet = new Set(
         existingStudents.map((student) =>
@@ -167,10 +168,8 @@ router.post("/import", async (req, res) => {
       });
     }
 
-    // STEP 4: Insert only when every enrollment number is new
-    const docs = candidates.map(
-      (item) => item.student
-    );
+    // STEP 3: Prepare documents
+    const docs = candidates.map((item) => item.student);
 
     if (docs.length === 0) {
       return res.status(400).json({
@@ -179,6 +178,73 @@ router.post("/import", async (req, res) => {
       });
     }
 
+    // STEP 4: Find highest existing numeric TC Number
+    const highestTC = await collection
+      .aggregate([
+        {
+          $match: {
+            tcNo: { $regex: "^[0-9]+$" },
+          },
+        },
+        {
+          $project: {
+            tcNumber: { $toLong: "$tcNo" },
+          },
+        },
+        {
+          $sort: {
+            tcNumber: -1,
+          },
+        },
+        {
+          $limit: 1,
+        },
+      ])
+      .toArray();
+
+    const highestExistingNumber =
+      highestTC.length > 0
+        ? highestTC[0].tcNumber
+        : 0;
+
+    // STEP 5: Sync counter with existing students
+    await TCCounter.findOneAndUpdate(
+      { _id: "tc" },
+      {
+        $max: {
+          seq: highestExistingNumber,
+        },
+      },
+      {
+        upsert: true,
+        new: true,
+      }
+    );
+
+    // STEP 6: Reserve unique TC Numbers for this batch
+    const counter = await TCCounter.findOneAndUpdate(
+      { _id: "tc" },
+      {
+        $inc: {
+          seq: docs.length,
+        },
+      },
+      {
+        upsert: true,
+        new: true,
+      }
+    );
+
+    const lastTCNumber = counter.seq;
+    const firstTCNumber =
+      lastTCNumber - docs.length + 1;
+
+    // STEP 7: Assign TC Numbers
+    docs.forEach((student, index) => {
+      student.tcNo = String(firstTCNumber + index);
+    });
+
+    // STEP 8: Insert students
     const result = await collection.insertMany(docs, {
       ordered: true,
     });
@@ -190,9 +256,12 @@ router.post("/import", async (req, res) => {
       skippedCount: 0,
       failedCount: 0,
       errors: [],
+      firstTCNo: String(firstTCNumber),
+      lastTCNo: String(lastTCNumber),
       message:
-        `${result.insertedCount} students imported successfully.`,
+        `${result.insertedCount} students imported successfully. TC Numbers ${firstTCNumber} to ${lastTCNumber} assigned successfully.`,
     });
+
   } catch (error) {
     console.error("Excel Import Error:", error);
 
