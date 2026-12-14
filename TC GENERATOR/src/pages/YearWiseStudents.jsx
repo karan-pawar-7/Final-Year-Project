@@ -24,19 +24,39 @@ const YEAR_OPTIONS = [
 
 const getAcademicYearStart = (value) => {
   if (!value) return null;
+
   const match = String(value).match(/(19|20)\d{2}/);
   return match ? Number(match[0]) : null;
 };
 
+// Department / Course Matching
+const normalizeText = (value) =>
+  String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
+const matchesDepartment = (student, department) => {
+  const course = normalizeText(student.course);
+  const selected = normalizeText(department);
+
+  if (!course || !selected) return false;
+
+  return course === selected || course.includes(selected);
+};
+
+// Admission Academic Year
 const getAdmissionAcademicYear = (student) => {
   if (student.academicYear?.trim()) {
     return student.academicYear.trim();
   }
 
   const dateValue = student.dateOfAdmission || student.admissionFrom;
+
   if (!dateValue) return "";
 
   const date = new Date(dateValue);
+
   if (Number.isNaN(date.getTime())) return "";
 
   const startYear =
@@ -47,6 +67,7 @@ const getAdmissionAcademicYear = (student) => {
   return `${startYear}-${String(startYear + 1).slice(-2)}`;
 };
 
+// Calculate Current Academic Year
 const getStudentCurrentYear = (student, session) => {
   const admissionYear = getAdmissionAcademicYear(student);
   const admissionStart = getAcademicYearStart(admissionYear);
@@ -64,10 +85,12 @@ const getStudentCurrentYear = (student, session) => {
   return "Beyond Third Year";
 };
 
+// Format Date
 const formatDate = (value) => {
   if (!value) return "-";
 
   const date = new Date(value);
+
   if (Number.isNaN(date.getTime())) return "-";
 
   return date.toLocaleDateString("en-IN", {
@@ -77,6 +100,7 @@ const formatDate = (value) => {
   });
 };
 
+// Display Value
 const display = (value) => {
   if (value === null || value === undefined || value === "") return "-";
   return String(value);
@@ -130,7 +154,7 @@ export default function YearWiseStudents() {
     fetchStudents();
   }, []);
 
-  // All Available Branches
+  // All Available Departments
   const branches = [
     "Information Technology",
     "Computer Engineering",
@@ -138,10 +162,10 @@ export default function YearWiseStudents() {
     "Electrical Engineering",
     "Mechanical Engineering",
     "Civil Engineering",
-    "Artificial Intelligence and Machine Learning"
+    "Artificial Intelligence and Machine Learning",
   ];
 
-  // Filter Students
+  // Filter Students Using COURSE Field
   const filteredStudents = useMemo(() => {
     const searchValue = search.trim().toLowerCase();
 
@@ -151,12 +175,17 @@ export default function YearWiseStudents() {
         selectedAdmissionYear
       );
 
+      // Department matching from student.course
       const matchesBranch =
-        selectedBranch && student.branch === selectedBranch;
+        selectedBranch &&
+        matchesDepartment(student, selectedBranch);
 
+      // Current Year matching
       const matchesCurrentYear =
-        selectedCurrentYear && currentYear === selectedCurrentYear;
+        selectedCurrentYear &&
+        currentYear === selectedCurrentYear;
 
+      // Search matching
       const matchesSearch =
         !searchValue ||
         [
@@ -178,15 +207,16 @@ export default function YearWiseStudents() {
     selectedCurrentYear,
   ]);
 
-  // Count Students
+  // Selected Department Students
   const selectedBranchStudents = useMemo(() => {
     if (!selectedBranch) return [];
 
-    return students.filter(
-      (student) => student.branch === selectedBranch
+    return students.filter((student) =>
+      matchesDepartment(student, selectedBranch)
     );
   }, [students, selectedBranch]);
 
+  // Year Count
   const getYearCount = (year) => {
     return selectedBranchStudents.filter(
       (student) =>
@@ -217,6 +247,7 @@ export default function YearWiseStudents() {
           <div>
             <div className="mb-2 flex items-center gap-2 text-cyan-600">
               <GraduationCap size={23} />
+
               <span className="text-sm font-bold uppercase tracking-wider">
                 Student Management
               </span>
@@ -227,7 +258,7 @@ export default function YearWiseStudents() {
             </h1>
 
             <p className="mt-2 text-sm text-slate-600">
-              Branch and academic year wise student records.
+              Department and academic year wise student records.
             </p>
           </div>
 
@@ -256,6 +287,7 @@ export default function YearWiseStudents() {
               <p className="text-sm text-slate-600">
                 Academic Session
               </p>
+
               <h2 className="text-xl font-extrabold text-slate-900">
                 {selectedAdmissionYear}
               </h2>
@@ -282,7 +314,11 @@ export default function YearWiseStudents() {
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             title="Total Students"
-            count={selectedBranch ? selectedBranchStudents.length : students.length}
+            count={
+              selectedBranch
+                ? selectedBranchStudents.length
+                : students.length
+            }
             icon={<Users size={22} />}
           />
 
@@ -309,24 +345,27 @@ export default function YearWiseStudents() {
         {error && (
           <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             <AlertCircle size={19} className="mt-0.5 shrink-0" />
+
             <div>
               <p className="font-bold">
                 Unable to load student records
               </p>
+
               <p className="mt-1">{error}</p>
             </div>
           </div>
         )}
 
-        {/* BRANCH SELECTION */}
+        {/* DEPARTMENT SELECTION */}
         <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-extrabold text-slate-900">
-                Select Branch
+                Select Department
               </h2>
+
               <p className="mt-1 text-sm text-slate-600">
-                Choose a branch to view student academic years
+                Choose a department to view student academic years
               </p>
             </div>
 
@@ -338,11 +377,11 @@ export default function YearWiseStudents() {
           {loading ? (
             <div className="flex min-h-32 items-center justify-center gap-3 text-slate-600">
               <RefreshCw size={22} className="animate-spin text-cyan-600" />
-              Loading branches...
+              Loading departments...
             </div>
           ) : branches.length === 0 ? (
             <p className="py-8 text-center text-sm text-slate-600">
-              No branches found.
+              No departments found.
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -407,6 +446,7 @@ export default function YearWiseStudents() {
                 <h3 className="text-lg font-extrabold text-slate-900">
                   {selectedBranch}
                 </h3>
+
                 <p className="mt-1 text-sm text-slate-600">
                   Select academic year to view students
                 </p>
@@ -523,11 +563,13 @@ export default function YearWiseStudents() {
             ) : filteredStudents.length === 0 ? (
               <div className="flex min-h-52 flex-col items-center justify-center gap-3 px-4 text-center">
                 <Users size={35} className="text-slate-400" />
+
                 <p className="font-semibold text-slate-700">
                   No student records found
                 </p>
+
                 <p className="text-sm text-slate-500">
-                  No students available for this branch and year.
+                  No students available for this department and year.
                 </p>
               </div>
             ) : (

@@ -1,13 +1,15 @@
 
 const Student = require("../models/Student");
+const TCCounter = require("../models/TCCounter");
 const TCRequest = require("../models/TCRequest");
 const TCHistory = require("../models/TCHistory");
 const BonafideCounter = require("../models/BonafideCounter");
 const BonafideHistory = require("../models/BonafideHistory");
 
-// Save Bonafide Certificate History
+// ==========================================
+// BONAFIDE HISTORY
+// ==========================================
 
-// Get Bonafide Certificate History
 const getBonafideHistory = async (req, res) => {
   try {
     const { enrollmentNo } = req.query;
@@ -34,7 +36,10 @@ const getBonafideHistory = async (req, res) => {
   }
 };
 
-// Save Bonafide Certificate History
+// ==========================================
+// SAVE BONAFIDE HISTORY
+// ==========================================
+
 const saveBonafideHistory = async (student, serialNo) => {
   await BonafideHistory.create({
     enrollmentNo: student.enrollmentNo,
@@ -47,7 +52,9 @@ const saveBonafideHistory = async (student, serialNo) => {
   });
 };
 
-// Generate next Bonafide Serial Number
+// ==========================================
+// GENERATE BONAFIDE SERIAL
+// ==========================================
 
 const generateBonafideSerial = async (req, res) => {
   try {
@@ -88,7 +95,8 @@ const generateBonafideSerial = async (req, res) => {
     return res.status(200).json({
       success: true,
       serialNo: counter.seq,
-      message: "Bonafide certificate generated and history saved successfully.",
+      message:
+        "Bonafide certificate generated and history saved successfully.",
     });
   } catch (error) {
     console.error("Bonafide generation error:", error);
@@ -100,7 +108,10 @@ const generateBonafideSerial = async (req, res) => {
   }
 };
 
-// Save every successful TC generation in history
+// ==========================================
+// SAVE TC HISTORY
+// ==========================================
+
 const saveTCHistory = async (student) => {
   await TCHistory.create({
     enrollmentNo: student.enrollmentNo,
@@ -111,9 +122,12 @@ const saveTCHistory = async (student) => {
   });
 };
 
-// All editable Student fields from Student.js
+// ==========================================
+// EDITABLE STUDENT FIELDS
+// TC NUMBER IS NOT EDITABLE
+// ==========================================
+
 const editableFields = [
-  "tcNo",
   "recordNo",
   "pageNo",
   "enrollmentNo",
@@ -152,12 +166,17 @@ const editableFields = [
   "year",
 ];
 
-// Prepare only fields defined above
+// ==========================================
+// GET STUDENT DATA
+// ==========================================
+
 const getStudentData = (body) => {
   const data = {};
 
   editableFields.forEach((field) => {
-    if (Object.prototype.hasOwnProperty.call(body, field)) {
+    if (
+      Object.prototype.hasOwnProperty.call(body, field)
+    ) {
       data[field] = body[field];
     }
   });
@@ -165,7 +184,72 @@ const getStudentData = (body) => {
   return data;
 };
 
-// Add a new student
+// ==========================================
+// GENERATE AUTOMATIC TC NUMBER
+// ==========================================
+
+const generateNextTCNumber = async () => {
+  const highestTC = await Student.aggregate([
+    {
+      $match: {
+        tcNo: {
+          $regex: "^[0-9]+$",
+        },
+      },
+    },
+    {
+      $project: {
+        tcNumber: {
+          $toLong: "$tcNo",
+        },
+      },
+    },
+    {
+      $sort: {
+        tcNumber: -1,
+      },
+    },
+    {
+      $limit: 1,
+    },
+  ]);
+
+  const highestExistingNumber = highestTC.length
+    ? highestTC[0].tcNumber
+    : 0;
+
+  await TCCounter.findOneAndUpdate(
+    { _id: "tc" },
+    {
+      $max: {
+        seq: highestExistingNumber,
+      },
+    },
+    {
+      upsert: true,
+      new: true,
+    }
+  );
+
+  const counter = await TCCounter.findOneAndUpdate(
+    { _id: "tc" },
+    {
+      $inc: {
+        seq: 1,
+      },
+    },
+    {
+      new: true,
+    }
+  );
+
+  return String(counter.seq);
+};
+
+// ==========================================
+// ADD NEW STUDENT
+// ==========================================
+
 const addStudent = async (req, res) => {
   try {
     const studentData = getStudentData(req.body);
@@ -177,7 +261,8 @@ const addStudent = async (req, res) => {
       });
     }
 
-    studentData.enrollmentNo = studentData.enrollmentNo.trim();
+    studentData.enrollmentNo =
+      studentData.enrollmentNo.trim();
 
     const existingStudent = await Student.findOne({
       enrollmentNo: studentData.enrollmentNo,
@@ -189,6 +274,9 @@ const addStudent = async (req, res) => {
         message: "This enrollment number already exists.",
       });
     }
+
+    // Generate unique automatic TC number.
+    studentData.tcNo = await generateNextTCNumber();
 
     const student = await Student.create({
       ...studentData,
@@ -202,6 +290,7 @@ const addStudent = async (req, res) => {
       message: "Student information saved successfully.",
       data: student,
     });
+
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({
@@ -229,12 +318,18 @@ const addStudent = async (req, res) => {
   }
 };
 
-// Find student by enrollment number
+// ==========================================
+// FIND STUDENT BY ENROLLMENT
+// ==========================================
+
 const getStudentByEnrollment = async (req, res) => {
   try {
-    const enrollmentNo = req.params.enrollmentNo.trim();
+    const enrollmentNo =
+      req.params.enrollmentNo.trim();
 
-    const student = await Student.findOne({ enrollmentNo });
+    const student = await Student.findOne({
+      enrollmentNo,
+    });
 
     if (!student) {
       return res.status(404).json({
@@ -247,6 +342,7 @@ const getStudentByEnrollment = async (req, res) => {
       success: true,
       data: student,
     });
+
   } catch (error) {
     console.error("Fetch student error:", error);
 
@@ -257,7 +353,10 @@ const getStudentByEnrollment = async (req, res) => {
   }
 };
 
-// Get all students
+// ==========================================
+// GET ALL STUDENTS
+// ==========================================
+
 const getAllStudents = async (req, res) => {
   try {
     const students = await Student.find().sort({
@@ -269,6 +368,7 @@ const getAllStudents = async (req, res) => {
       count: students.length,
       data: students,
     });
+
   } catch (error) {
     console.error("Fetch all students error:", error);
 
@@ -279,13 +379,18 @@ const getAllStudents = async (req, res) => {
   }
 };
 
-// Update student information
+// ==========================================
+// UPDATE STUDENT
+// TC NUMBER CANNOT BE CHANGED
+// ==========================================
+
 const updateStudent = async (req, res) => {
   try {
-    const enrollmentNo = req.params.enrollmentNo.trim();
+    const enrollmentNo =
+      req.params.enrollmentNo.trim();
+
     const updateData = getStudentData(req.body);
 
-    // Enrollment number cannot be changed to another student's number
     if (
       updateData.enrollmentNo &&
       updateData.enrollmentNo.trim() !== enrollmentNo
@@ -303,14 +408,15 @@ const updateStudent = async (req, res) => {
     }
 
     if (updateData.enrollmentNo) {
-      updateData.enrollmentNo = updateData.enrollmentNo.trim();
+      updateData.enrollmentNo =
+        updateData.enrollmentNo.trim();
     }
 
     const student = await Student.findOneAndUpdate(
       { enrollmentNo },
       { $set: updateData },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );
@@ -327,6 +433,7 @@ const updateStudent = async (req, res) => {
       message: "Student information updated successfully.",
       data: student,
     });
+
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({
@@ -354,10 +461,14 @@ const updateStudent = async (req, res) => {
   }
 };
 
-// Generate first TC or use approved duplicate request
+// ==========================================
+// GENERATE FIRST TC OR APPROVED DUPLICATE TC
+// ==========================================
+
 const generateTC = async (req, res) => {
   try {
-    const enrollmentNo = req.params.enrollmentNo.trim();
+    const enrollmentNo =
+      req.params.enrollmentNo.trim();
 
     const firstTC = await Student.findOneAndUpdate(
       {
@@ -374,12 +485,11 @@ const generateTC = async (req, res) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );
 
-    // First TC generation
     if (firstTC) {
       await saveTCHistory(firstTC);
 
@@ -390,7 +500,9 @@ const generateTC = async (req, res) => {
       });
     }
 
-    const student = await Student.findOne({ enrollmentNo });
+    const student = await Student.findOne({
+      enrollmentNo,
+    });
 
     if (!student) {
       return res.status(404).json({
@@ -399,22 +511,22 @@ const generateTC = async (req, res) => {
       });
     }
 
-    // Check approved duplicate TC request
-    const approvedRequest = await TCRequest.findOneAndUpdate(
-      {
-        enrollmentNo,
-        status: "Approved",
-      },
-      {
-        $set: {
-          status: "Used",
+    const approvedRequest =
+      await TCRequest.findOneAndUpdate(
+        {
+          enrollmentNo,
+          status: "Approved",
         },
-      },
-      {
-        new: true,
-        sort: { reviewedAt: 1 },
-      }
-    );
+        {
+          $set: {
+            status: "Used",
+          },
+        },
+        {
+          new: true,
+          sort: { reviewedAt: 1 },
+        }
+      );
 
     if (!approvedRequest) {
       return res.status(409).json({
@@ -425,20 +537,35 @@ const generateTC = async (req, res) => {
       });
     }
 
-    // Generate approved additional TC
-    const updatedStudent = await Student.findOneAndUpdate(
-      { enrollmentNo, tcGenerated: true },
-      {
-        $set: { tcGeneratedAt: new Date() },
-        $inc: { tcGenerationCount: 1 },
-      },
-      { new: true, runValidators: true }
-    );
+    const updatedStudent =
+      await Student.findOneAndUpdate(
+        {
+          enrollmentNo,
+          tcGenerated: true,
+        },
+        {
+          $set: {
+            tcGeneratedAt: new Date(),
+          },
+          $inc: {
+            tcGenerationCount: 1,
+          },
+        },
+        {
+          returnDocument: "after",
+          runValidators: true,
+        }
+      );
 
     if (!updatedStudent) {
-      await TCRequest.findByIdAndUpdate(approvedRequest._id, {
-        $set: { status: "Approved" },
-      });
+      await TCRequest.findByIdAndUpdate(
+        approvedRequest._id,
+        {
+          $set: {
+            status: "Approved",
+          },
+        }
+      );
 
       return res.status(500).json({
         success: false,
@@ -446,14 +573,15 @@ const generateTC = async (req, res) => {
       });
     }
 
-    // Save separate history entry for every approved duplicate TC
     await saveTCHistory(updatedStudent);
 
     return res.status(200).json({
       success: true,
-      message: "Approved additional TC generated successfully.",
+      message:
+        "Approved additional TC generated successfully.",
       data: updatedStudent,
     });
+
   } catch (error) {
     console.error("Generate TC error:", error);
 
@@ -464,10 +592,14 @@ const generateTC = async (req, res) => {
   }
 };
 
-// Get TC History
+// ==========================================
+// GET TC HISTORY
+// ==========================================
+
 const getTCHistory = async (req, res) => {
   try {
-    const enrollmentNo = req.query.enrollmentNo?.trim();
+    const enrollmentNo =
+      req.query.enrollmentNo?.trim();
 
     const filter = enrollmentNo
       ? { enrollmentNo }
@@ -482,6 +614,7 @@ const getTCHistory = async (req, res) => {
       count: history.length,
       data: history,
     });
+
   } catch (error) {
     console.error("Fetch TC history error:", error);
 
@@ -492,12 +625,18 @@ const getTCHistory = async (req, res) => {
   }
 };
 
-// Request approval for another TC
+// ==========================================
+// REQUEST DUPLICATE TC APPROVAL
+// ==========================================
+
 const requestDuplicateTC = async (req, res) => {
   try {
-    const enrollmentNo = req.params.enrollmentNo.trim();
+    const enrollmentNo =
+      req.params.enrollmentNo.trim();
 
-    const student = await Student.findOne({ enrollmentNo });
+    const student = await Student.findOne({
+      enrollmentNo,
+    });
 
     if (!student) {
       return res.status(404).json({
@@ -509,13 +648,16 @@ const requestDuplicateTC = async (req, res) => {
     if (student.tcGenerated !== true) {
       return res.status(400).json({
         success: false,
-        message: "Generate the first TC before requesting another.",
+        message:
+          "Generate the first TC before requesting another.",
       });
     }
 
     const existingRequest = await TCRequest.findOne({
       enrollmentNo,
-      status: { $in: ["Pending", "Approved"] },
+      status: {
+        $in: ["Pending", "Approved"],
+      },
     });
 
     if (existingRequest) {
@@ -540,9 +682,11 @@ const requestDuplicateTC = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "Approval request submitted successfully.",
+      message:
+        "Approval request submitted successfully.",
       data: request,
     });
+
   } catch (error) {
     console.error("Duplicate TC request error:", error);
 
@@ -552,6 +696,10 @@ const requestDuplicateTC = async (req, res) => {
     });
   }
 };
+
+// ==========================================
+// EXPORT CONTROLLER FUNCTIONS
+// ==========================================
 
 module.exports = {
   addStudent,

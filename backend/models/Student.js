@@ -1,33 +1,40 @@
+
 const mongoose = require("mongoose");
 
 const studentSchema = new mongoose.Schema(
   {
     tcNo: {
       type: String,
-      default: "4355",
+      default: "",
       trim: true,
     },
+
     recordNo: {
       type: String,
-      required: true,
+      required: false,
+      default: "",
       trim: true,
     },
+
     pageNo: {
       type: String,
       required: true,
       trim: true,
     },
+
     enrollmentNo: {
       type: String,
       required: true,
       unique: true,
       trim: true,
     },
+
     registrationNumber: {
       type: String,
       default: "",
       trim: true,
     },
+
     rollNumber: {
       type: String,
       default: "",
@@ -35,10 +42,10 @@ const studentSchema = new mongoose.Schema(
     },
 
     aadhaarNo: {
-  type: String,
-  default: "",
-  trim: true,
-},
+      type: String,
+      default: "",
+      trim: true,
+    },
 
     instituteName: {
       type: String,
@@ -51,30 +58,41 @@ const studentSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+
     motherName: {
       type: String,
       required: true,
       trim: true,
     },
+
     raceAndCaste: { type: String, default: "" },
     subCaste: { type: String, default: "" },
     category: { type: String, default: "" },
     motherTongue: { type: String, default: "" },
     religion: { type: String, default: "" },
-    nationality: { type: String, default: "Indian" },
+
+    nationality: {
+      type: String,
+      default: "Indian",
+    },
+
     otherNationality: { type: String, default: "" },
 
     placeOfBirth: { type: String, default: "" },
+
     dateOfBirth: {
       type: Date,
       required: true,
     },
+
     dobInWords: { type: String, default: "" },
 
     lastInstituteAttended: { type: String, default: "" },
     dateOfAdmission: { type: Date, default: null },
+
     progress: { type: String, default: "" },
     progressOther: { type: String, default: "" },
+
     conduct: { type: String, default: "" },
     conductOther: { type: String, default: "" },
 
@@ -82,11 +100,14 @@ const studentSchema = new mongoose.Schema(
       type: String,
       default: "Diploma in Information Technology",
     },
+
     branch: {
       type: String,
       default: "Information Technology",
     },
+
     academicYear: { type: String, default: "" },
+
     admissionFrom: { type: Date, default: null },
     dateOfLeaving: { type: Date, default: null },
 
@@ -105,6 +126,7 @@ const studentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
     tcGeneratedAt: {
       type: Date,
       default: null,
@@ -115,20 +137,27 @@ const studentSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
-    
-   reasonOfLeaving: {
-  type: String,
-  enum: ["", "Passed", "Failed", "Clarify"],
-  default: "",
-  trim: true,
-},
+
+    reasonOfLeaving: {
+      type: String,
+      enum: [
+        "",
+        "Passed",
+        "Failed",
+        "As per the request of candidate/parent",
+      ],
+      default: "",
+      trim: true,
+    },
 
     tcGenerationCount: {
       type: Number,
       default: 0,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
 module.exports = mongoose.model("Student", studentSchema);

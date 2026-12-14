@@ -23,7 +23,7 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
 
-const REASON_OPTIONS = ["Passed", "Failed", "Clarify"];
+const REASON_OPTIONS = ["Passed", "Failed", "As per the request of candidate/parent"];
 
 const formatDateDDMMYYYY = (value) => {
   if (!value) return "—";
@@ -767,6 +767,7 @@ export default function GenerateTC() {
   // Reason of Leaving states
   const [showReasonModal, setShowReasonModal] = useState(false);
   const [selectedReason, setSelectedReason] = useState("");
+  const [selectedRemark, setSelectedRemark] = useState("");
   const [isSavingReason, setIsSavingReason] = useState(false);
 
   const setFeedback = (text, type = "info") => {
@@ -787,6 +788,7 @@ export default function GenerateTC() {
 
     setShowReasonModal(false);
     setSelectedReason("");
+    setSelectedRemark("");
   };
 
   /* ---------------------------------------------------------
@@ -932,6 +934,10 @@ export default function GenerateTC() {
           result.data?.reasonOfLeaving ||
           currentStudent.reasonOfLeaving ||
           selectedReason,
+        remarks:
+          result.data?.remarks ??
+          currentStudent.remarks ??
+          selectedRemark.trim(),
         tcGenerated: true,
         tcGeneratedAt:
           result.data?.tcGeneratedAt || new Date().toISOString(),
@@ -995,6 +1001,7 @@ export default function GenerateTC() {
         ? studentData.reasonOfLeaving
         : ""
     );
+    setSelectedRemark(studentData.remarks || "");
     setShowReasonModal(true);
   };
 
@@ -1074,6 +1081,7 @@ export default function GenerateTC() {
           ? mergedStudent.reasonOfLeaving
           : ""
       );
+      setSelectedRemark(mergedStudent.remarks || "");
       setShowReasonModal(true);
 
       setFeedback(
@@ -1120,6 +1128,7 @@ export default function GenerateTC() {
           },
           body: JSON.stringify({
             reasonOfLeaving: selectedReason,
+            remarks: selectedRemark.trim(),
           }),
         }
       );
@@ -1136,6 +1145,7 @@ export default function GenerateTC() {
         ...studentData,
         ...(result.data || result.student || {}),
         reasonOfLeaving: selectedReason,
+        remarks: selectedRemark.trim(),
       };
 
       setStudentData(updatedStudent);
@@ -1699,8 +1709,33 @@ export default function GenerateTC() {
                   <option value="">Select Reason</option>
                   <option value="Passed">Passed</option>
                   <option value="Failed">Failed</option>
-                  <option value="Clarify">Clarify</option>
+                  <option value="As per the request of candidate/parent">As per the request of candidate/parent</option>
                 </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="tcRemark"
+                  className="mb-2 block text-sm font-semibold text-slate-200"
+                >
+                  Remark
+                </label>
+
+                <textarea
+                  id="tcRemark"
+                  name="remarks"
+                  value={selectedRemark}
+                  onChange={(event) => setSelectedRemark(event.target.value)}
+                  placeholder="Enter additional remark (if any)"
+                  rows={3}
+                  maxLength={500}
+                  disabled={isSavingReason || isGenerating}
+                  className={`${inputClass} resize-none`}
+                />
+
+                <p className="mt-1 text-xs text-slate-400">
+                  Maximum 500 characters.
+                </p>
               </div>
 
               <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs leading-5 text-amber-100/90">
