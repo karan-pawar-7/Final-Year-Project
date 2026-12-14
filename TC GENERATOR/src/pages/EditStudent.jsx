@@ -63,7 +63,7 @@ const studentFields = [
   // Contact Information
   { label: "Address", name: "address" },
   { label: "Mobile Number", name: "mobileNo" },
-  { label: "Email", name: "email", type: "email" },
+  { label: "Email", name: "email", type: "text" },
 ];
 
 const emptyStudent = {
