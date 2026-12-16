@@ -37,7 +37,7 @@ const formatDashDate = (dateStr) => {
   return `${parts[0].padStart(2, "0")}-${parts[1].padStart(2, "0")}-${parts[2]}`;
 };
 
-// Get Academic Year from database record
+// Academic Year
 const normalizeAcademicYear = (value) => {
   if (!value) return "";
 
@@ -118,7 +118,7 @@ const NirgamRegisterTemplate = () => {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [error, setError] = useState("");
 
-  // Fetch only real students from MongoDB
+  // Fetch students
   const fetchStudents = async () => {
     setIsLoading(true);
     setError("");
@@ -158,12 +158,11 @@ const NirgamRegisterTemplate = () => {
     }
   };
 
-  // Automatically load database records when page opens
   useEffect(() => {
     fetchStudents();
   }, []);
 
-  // Academic Year options from actual database records
+  // Academic Year options
   const academicYearOptions = [
     ...new Set(
       liveStudents
@@ -188,7 +187,7 @@ const NirgamRegisterTemplate = () => {
     return course.includes(courseFilter.toLowerCase());
   });
 
-  // Academic Year filter + full Enrollment Number sorting
+  // Academic Year filter + Enrollment sorting
   const displayedStudents = sortByEnrollment(
     courseFilteredStudents.filter((student) => {
       if (academicYear === "All Years") return true;
@@ -199,6 +198,20 @@ const NirgamRegisterTemplate = () => {
       );
     })
   );
+
+  // Split students into pages of 4
+  const studentsPerPage = 4;
+  const studentPages = [];
+
+  for (let i = 0; i < displayedStudents.length; i += studentsPerPage) {
+    studentPages.push(
+      displayedStudents.slice(i, i + studentsPerPage)
+    );
+  }
+
+  if (studentPages.length === 0) {
+    studentPages.push([]);
+  }
 
   // Enrollment Search
   const handleEnrollmentSearch = () => {
@@ -239,7 +252,7 @@ const NirgamRegisterTemplate = () => {
       }, 2500);
     }
 
-    const pageNumber = Math.floor(foundIndex / 4) + 1;
+    const pageNumber = Math.floor(foundIndex / studentsPerPage) + 1;
 
     setSearchMessage(
       `Student found. Register Page: ${pageNumber} (Serial No. ${foundIndex + 1}).`
@@ -256,11 +269,9 @@ const NirgamRegisterTemplate = () => {
     window.print();
   };
 
-  // Download PDF
+  // Download PDF - One page at a time
   const handleDownloadPdf = async () => {
-    const element = document.getElementById("nirgam-register-print");
-
-    if (!element || displayedStudents.length === 0) {
+    if (displayedStudents.length === 0) {
       window.alert("No student records available for PDF.");
       return;
     }
@@ -268,14 +279,13 @@ const NirgamRegisterTemplate = () => {
     setIsGeneratingPdf(true);
 
     try {
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        logging: false,
-      });
+      const pageElements = document.querySelectorAll(
+        ".nirgam-print-page"
+      );
 
-      const imageData = canvas.toDataURL("image/jpeg", 0.95);
+      if (!pageElements.length) {
+        throw new Error("Register pages not found.");
+      }
 
       const pdf = new jsPDF({
         orientation: "landscape",
@@ -286,41 +296,43 @@ const NirgamRegisterTemplate = () => {
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
 
-      const margin = 5;
+      const margin = 8;
       const usableWidth = pageWidth - margin * 2;
       const usableHeight = pageHeight - margin * 2;
 
-      const imageHeight = (canvas.height * usableWidth) / canvas.width;
+      for (let i = 0; i < pageElements.length; i++) {
+        const canvas = await html2canvas(pageElements[i], {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false,
+        });
 
-      let heightLeft = imageHeight;
-      let position = margin;
+        const imageData = canvas.toDataURL("image/jpeg", 0.95);
 
-      pdf.addImage(
-        imageData,
-        "JPEG",
-        margin,
-        position,
-        usableWidth,
-        imageHeight
-      );
+        const scale = Math.min(
+          usableWidth / canvas.width,
+          usableHeight / canvas.height
+        );
 
-      heightLeft -= usableHeight;
+        const imageWidth = canvas.width * scale;
+        const imageHeight = canvas.height * scale;
 
-      while (heightLeft > 0) {
-        position = margin - (imageHeight - heightLeft);
+        const x = (pageWidth - imageWidth) / 2;
+        const y = (pageHeight - imageHeight) / 2;
 
-        pdf.addPage();
+        if (i > 0) {
+          pdf.addPage();
+        }
 
         pdf.addImage(
           imageData,
           "JPEG",
-          margin,
-          position,
-          usableWidth,
+          x,
+          y,
+          imageWidth,
           imageHeight
         );
-
-        heightLeft -= usableHeight;
       }
 
       const yearName =
@@ -336,6 +348,155 @@ const NirgamRegisterTemplate = () => {
       setIsGeneratingPdf(false);
     }
   };
+
+  // Reusable table header
+  const renderTableHeader = () => (
+    <thead>
+      <tr className="bg-[#DFDFDF]">
+        <th
+          colSpan={9}
+          className="border border-black px-2 py-2 text-[13px] font-bold"
+        >
+          GOVERNMENT POLYTECHNIC, AMBAD, DIST. JALNA
+          <br />
+          STUDENT ADMISSION - {academicYear} NIRGAM REGISTER ({registerType})
+        </th>
+      </tr>
+
+      <tr className="bg-[#DFDFDF]">
+        <th
+          colSpan={9}
+          className="border border-black px-2 py-2 text-[12px] font-bold"
+        >
+          Course Name:{" "}
+          {courseFilter === "All"
+            ? "All Engineering Diploma Programmes"
+            : courseFilter}
+        </th>
+      </tr>
+
+      <tr className="bg-[#E5E5E5] font-bold">
+        <th className="w-10 border border-black p-2">Sr No.</th>
+        <th className="w-28 border border-black p-2">Enrollment No.</th>
+        <th className="w-40 border border-black p-2">Candidate Name</th>
+        <th className="w-24 border border-black p-2">Mother's Name</th>
+        <th className="w-24 border border-black p-2">Religion &amp; Caste</th>
+        <th className="w-28 border border-black p-2">Place of Birth</th>
+        <th className="w-20 border border-black p-2">Nationality</th>
+        <th className="w-28 border border-black p-2">Date Of Birth</th>
+        <th className="w-24 border border-black p-2">Date of Leaving</th>
+      </tr>
+    </thead>
+  );
+
+  // Student rows
+  const renderStudentRows = (student, globalIndex) => (
+    <React.Fragment
+      key={
+        student._id ||
+        student.id ||
+        student.enrollmentNo ||
+        globalIndex
+      }
+    >
+      <tr
+        id={`nirgam-student-${globalIndex}`}
+        className="nirgam-student-row"
+      >
+        <td
+          rowSpan={3}
+          className="border border-black p-2 align-middle"
+        >
+          {globalIndex + 1}
+        </td>
+
+        <td className="border border-black p-2">
+          {getEnrollmentNumber(student)}
+        </td>
+
+        <td className="border border-black p-2 font-semibold uppercase">
+          {student.candidateName ||
+            student.studentName ||
+            student.fullName ||
+            student.name ||
+            ""}
+        </td>
+
+        <td className="border border-black p-2 uppercase">
+          {student.motherName || ""}
+        </td>
+
+        <td className="border border-black p-2 uppercase">
+          {student.raceAndCaste || student.caste || "—"}
+        </td>
+
+        <td
+          rowSpan={3}
+          className="border border-black p-2 align-middle"
+        >
+          {student.placeOfBirth || "—"}
+        </td>
+
+        <td className="border border-black p-2">
+          {student.nationality || "Indian"}
+        </td>
+
+        <td className="border border-black p-2">
+          {formatDashDate(student.dateOfBirth || student.dob)}
+        </td>
+
+        <td
+          rowSpan={3}
+          className="border border-black p-2 align-middle"
+        >
+          {formatDashDate(student.dateOfLeaving)}
+        </td>
+      </tr>
+
+      <tr>
+        <td
+          colSpan={3}
+          className="border border-black p-2 text-left"
+        >
+          <strong>Last School Attended :- </strong>
+          {student.lastInstituteAttended ||
+            student.previousInstitute ||
+            "—"}
+        </td>
+
+        <td className="border border-black p-2 uppercase">
+          {student.religion || "—"}
+        </td>
+
+        <td
+          rowSpan={2}
+          className="border border-black p-2 font-bold"
+        >
+          Date of Birth in words
+        </td>
+
+        <td
+          rowSpan={2}
+          className="border border-black p-2 uppercase"
+        >
+          {student.dobInWords || "—"}
+        </td>
+      </tr>
+
+      <tr>
+        <td
+          colSpan={2}
+          className="border border-black p-2 font-bold"
+        >
+          Date of Admission
+        </td>
+
+        <td colSpan={2} className="border border-black p-2">
+          {formatDashDate(student.dateOfAdmission)}
+        </td>
+      </tr>
+    </React.Fragment>
+  );
 
   return (
     <div className="min-h-screen space-y-5 bg-slate-50 p-3 sm:p-5">
@@ -570,189 +731,75 @@ const NirgamRegisterTemplate = () => {
         </div>
       </div>
 
-      {/* Nirgam Register Table */}
+      {/* Nirgam Register */}
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+
         <div
           id="nirgam-register-print"
-          className="mx-auto bg-white p-4 text-black sm:p-6"
+          className="mx-auto"
           style={{
-            minWidth: "1050px",
             fontFamily: "'Times New Roman', serif",
           }}
         >
-          <table className="w-full border-collapse border border-black text-center text-[11px] leading-snug">
-            <thead>
-              <tr className="bg-[#DFDFDF]">
-                <th
-                  colSpan={9}
-                  className="border border-black px-2 py-2 text-[13px] font-bold"
-                >
-                  GOVERNMENT POLYTECHNIC, AMBAD, DIST. JALNA
-                  <br />
-                  STUDENT ADMISSION - {academicYear} NIRGAM REGISTER ({registerType})
-                </th>
-              </tr>
+          {studentPages.map((pageStudents, pageIndex) => {
+            const startIndex = pageIndex * studentsPerPage;
 
-              <tr className="bg-[#DFDFDF]">
-                <th
-                  colSpan={9}
-                  className="border border-black px-2 py-2 text-[12px] font-bold"
-                >
-                  Course Name:{" "}
-                  {courseFilter === "All"
-                    ? "All Engineering Diploma Programmes"
-                    : courseFilter}
-                </th>
-              </tr>
+            return (
+              <div
+                key={pageIndex}
+                className="nirgam-print-page mx-auto mb-6 bg-white p-4 text-black shadow-md sm:p-6"
+                style={{
+                  minWidth: "1050px",
+                  boxSizing: "border-box",
+                }}
+              >
+                <table className="w-full border-collapse border border-black text-center text-[11px] leading-snug">
+                  {renderTableHeader()}
 
-              <tr className="bg-[#E5E5E5] font-bold">
-                <th className="w-10 border border-black p-2">Sr No.</th>
-                <th className="w-28 border border-black p-2">Enrollment No.</th>
-                <th className="w-40 border border-black p-2">Candidate Name</th>
-                <th className="w-24 border border-black p-2">Mother's Name</th>
-                <th className="w-24 border border-black p-2">Religion &amp; Caste</th>
-                <th className="w-28 border border-black p-2">Place of Birth</th>
-                <th className="w-20 border border-black p-2">Nationality</th>
-                <th className="w-28 border border-black p-2">Date Of Birth</th>
-                <th className="w-24 border border-black p-2">Date of Leaving</th>
-              </tr>
-            </thead>
+                  <tbody>
+                    {isLoading ? (
+                      <tr>
+                        <td
+                          colSpan={9}
+                          className="border border-black py-10 text-center"
+                        >
+                          Loading student records...
+                        </td>
+                      </tr>
+                    ) : pageStudents.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={9}
+                          className="border border-black py-10 text-center"
+                        >
+                          No student records available.
+                        </td>
+                      </tr>
+                    ) : (
+                      pageStudents.map((student, localIndex) =>
+                        renderStudentRows(
+                          student,
+                          startIndex + localIndex
+                        )
+                      )
+                    )}
+                  </tbody>
+                </table>
 
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={9} className="border border-black py-10 text-center">
-                    Loading student records...
-                  </td>
-                </tr>
-              ) : displayedStudents.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="border border-black py-10 text-center">
-                    No student records available.
-                  </td>
-                </tr>
-              ) : (
-                displayedStudents.map((student, index) => (
-                  <React.Fragment
-                    key={
-                      student._id ||
-                      student.id ||
-                      student.enrollmentNo ||
-                      index
-                    }
-                  >
-                    <tr
-                      id={`nirgam-student-${index}`}
-                      className={
-                        index > 0 && index % 4 === 0
-                          ? "nirgam-page-break"
-                          : ""
-                      }
-                    >
-                      <td
-                        rowSpan={3}
-                        className="border border-black p-2 align-middle"
-                      >
-                        {index + 1}
-                      </td>
+                {/* Signature Statement on EVERY PAGE */}
+                <div className="nirgam-signatures mt-8 flex justify-between px-5 text-[12px] font-bold">
+                  <span>Prepared By</span>
+                  <span>Clerk</span>
+                  <span>Principal</span>
+                </div>
 
-                      <td className="border border-black p-2">
-                        {getEnrollmentNumber(student)}
-                      </td>
-
-                      <td className="border border-black p-2 font-semibold uppercase">
-                        {student.candidateName ||
-                          student.studentName ||
-                          student.fullName ||
-                          student.name ||
-                          ""}
-                      </td>
-
-                      <td className="border border-black p-2 uppercase">
-                        {student.motherName || ""}
-                      </td>
-
-                      <td className="border border-black p-2 uppercase">
-                        {student.raceAndCaste || student.caste || "—"}
-                      </td>
-
-                      <td
-                        rowSpan={3}
-                        className="border border-black p-2 align-middle"
-                      >
-                        {student.placeOfBirth || "—"}
-                      </td>
-
-                      <td className="border border-black p-2">
-                        {student.nationality || "Indian"}
-                      </td>
-
-                      <td className="border border-black p-2">
-                        {formatDashDate(student.dateOfBirth || student.dob)}
-                      </td>
-
-                      <td
-                        rowSpan={3}
-                        className="border border-black p-2 align-middle"
-                      >
-                        {formatDashDate(student.dateOfLeaving)}
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td
-                        colSpan={3}
-                        className="border border-black p-2 text-left"
-                      >
-                        <strong>Last School Attended :- </strong>
-                        {student.lastInstituteAttended ||
-                          student.previousInstitute ||
-                          "—"}
-                      </td>
-
-                      <td className="border border-black p-2 uppercase">
-                        {student.religion || "—"}
-                      </td>
-
-                      <td
-                        rowSpan={2}
-                        className="border border-black p-2 font-bold"
-                      >
-                        Date of Birth in words
-                      </td>
-
-                      <td
-                        rowSpan={2}
-                        className="border border-black p-2 uppercase"
-                      >
-                        {student.dobInWords || "—"}
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td
-                        colSpan={2}
-                        className="border border-black p-2 font-bold"
-                      >
-                        Date of Admission
-                      </td>
-
-                      <td colSpan={2} className="border border-black p-2">
-                        {formatDashDate(student.dateOfAdmission)}
-                      </td>
-                    </tr>
-                  </React.Fragment>
-                ))
-              )}
-            </tbody>
-          </table>
-
-          {/* Signatures */}
-          <div className="mt-8 flex justify-between px-5 text-[12px] font-bold">
-            <span>Prepared By</span>
-            <span>Clerk</span>
-            <span>Principal</span>
-          </div>
+                {/* Page Number */}
+                <div className="mt-3 text-right text-[10px]">
+                  Page {pageIndex + 1} of {studentPages.length}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -764,14 +811,21 @@ const NirgamRegisterTemplate = () => {
           background: #eff6ff !important;
         }
 
+        .nirgam-print-page {
+          width: 100%;
+        }
+
         @media print {
           @page {
             size: A4 landscape;
             margin: 8mm;
           }
 
+          html,
           body {
             background: white !important;
+            margin: 0 !important;
+            padding: 0 !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
@@ -793,12 +847,30 @@ const NirgamRegisterTemplate = () => {
             min-width: 0 !important;
             padding: 0 !important;
             margin: 0 !important;
+          }
+
+          .nirgam-print-page {
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 194mm;
+            box-sizing: border-box !important;
+            padding: 0 !important;
+            margin: 0 !important;
             box-shadow: none !important;
+            overflow: hidden !important;
+            break-after: page;
+            page-break-after: always;
+          }
+
+          .nirgam-print-page:last-child {
+            break-after: auto;
+            page-break-after: auto;
           }
 
           #nirgam-register-print table {
-            width: 100%;
+            width: 100% !important;
             font-size: 9px !important;
+            border-collapse: collapse !important;
           }
 
           #nirgam-register-print thead {
@@ -806,13 +878,14 @@ const NirgamRegisterTemplate = () => {
           }
 
           #nirgam-register-print tr {
-            break-inside: avoid;
-            page-break-inside: avoid;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
           }
 
-          #nirgam-register-print tr.nirgam-page-break {
-            break-before: page;
-            page-break-before: always;
+          .nirgam-signatures {
+            display: flex !important;
+            justify-content: space-between !important;
+            margin-top: 28px !important;
           }
 
           .nirgam-search-highlight {
